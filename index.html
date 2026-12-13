@@ -232,7 +232,7 @@
   .mini:disabled { opacity: .35; }
   .mini-out { min-width: 22px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
   .lvl { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 5px; vertical-align: 1px; }
-  .lvl1 { background: #e3ecdf; color: #4f6b45; } .lvl2 { background: #f1e6cf; color: #86652a; } .lvl3 { background: var(--accent-soft); color: var(--accent); }
+  .lvl1 { background: #e3ecdf; color: #4f6b45; } .lvl2 { background: #f1e6cf; color: #86652a; } .lvl3 { background: var(--accent-soft); color: var(--accent); } .lvl4 { background: var(--accent); color: #fff; }
   .flow-warn { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 10px 0 0; line-height: 1.4; }
   .flow-empty { text-align: center; color: var(--muted); padding: 22px 8px; font-size: 14px; line-height: 1.5; }
   .flow-from { margin-top: 10px; }
@@ -684,7 +684,7 @@
       <input class="picker-search" id="pickerSearch" type="search" placeholder="Search poses" aria-label="Search poses" autocomplete="off">
     </div>
     <div class="cat-chips" id="catChips"></div>
-    <div class="segmented lvl-seg" id="lvlSeg"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
+    <div class="segmented lvl-seg" id="lvlSeg"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Basic</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button><button type="button" data-val="4">Expert</button></div>
     <div class="scroll-body"><div class="pose-grid" id="poseGrid"></div></div>
     <div class="flow-foot"><button type="button" class="primary" id="pickerDone">Done</button></div>
   </section>
@@ -697,7 +697,7 @@
     <div class="segmented lab-tabs" id="labTabs"><button type="button" data-val="practise">Practise</button><button type="button" data-val="challenges">👑 My challenges</button></div>
     <p class="lab-intro" id="labIntro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
     <div class="cat-chips" id="labCats"></div>
-    <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Beginner</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button></div>
+    <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Basic</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button><button type="button" data-val="4">Expert</button></div>
     <!-- My challenges: poses I'm working toward; each one nailed moves to Achievements with a crown -->
     <div class="scroll-body" id="chalBody" hidden>
       <div class="chal-h">My challenges <small id="chalN"></small></div>
@@ -1583,7 +1583,7 @@ const WARMUP_BEFORE = ['full', 'inter', 'sunA', 'vin30', 'vin60', 'advanced', 'a
 const ALL_STEPS = [...WARM_KINDS.map(k => warmSteps(k, false)), SUN_A, SUN_B, STANDING_POSES, UTKATASANA, WARRIORS, SEATED_POSES, FINISHING, SAVASANA, VINYASA_30, VINYASA_60, ADVANCED, ADVANCED_A, ADVANCED_B, ADVANCED_C, INTERMEDIATE].flat();
 
 /* ---------- Pose tags for the flow builder ----------
-   id  categories  level (1 beginner, 2 intermediate, 3 advanced)  s = done on each side  position
+   id  categories  level (1 basic, 2 intermediate, 3 advanced; the EXPERT set below is shown as 4)  s = done on each side  position
    Positions: S standing · D on the hands (Down Dog, plank, lunge) · K kneeling / hands and knees
               T seated · P on the belly · B on the back · Q squat */
 const META = {};
@@ -1768,12 +1768,13 @@ const META = {};
   META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
 });
 Object.keys(CATALOG).forEach(id => { if (!META[id]) META[id] = { cats: ['standing'], lvl: 1, sided: false, pos: 'S' }; });
-/* Image folders by level: images/1-beginner … images/4-expert.
-   Expert is the hardest part of level 3; it is only a folder, the class levels above are unchanged. */
+/* Four shown levels: Basic, Intermediate, Advanced, Expert (tier 1-4), and image folders images/1-basic … images/4-expert.
+   Expert is the hardest part of level 3: lvl stays 3 so classes are built as before; tier is what the app shows and filters by. */
 const EXPERT = new Set(['2210', '2230', '2240', '2250', '2280', '2290', '2310', '2390', '2400', '2440', '2460', '2470',
   '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690']);
-const IMG_DIRS = ['', '1-beginner', '2-intermediate', '3-advanced', '4-expert'];
-const imgDir = id => IMG_DIRS[EXPERT.has(id) ? 4 : META[id].lvl];
+Object.keys(META).forEach(id => { META[id].tier = EXPERT.has(id) ? 4 : META[id].lvl; });
+const IMG_DIRS = ['', '1-basic', '2-intermediate', '3-advanced', '4-expert'];
+const imgDir = id => IMG_DIRS[META[id].tier];
 Object.values(CATALOG).forEach(p => { p.image = p.image.replace(/^images\//, `images/${imgDir(p.id)}/`); });
 Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 // Whole sun salutations can be added to a flow as one item; their count is rounds, not breaths.
@@ -1781,10 +1782,10 @@ const SPECIAL = {
   SUNA: { id: 'SUNA', sanskrit: 'Surya Namaskara A', english: 'Sun Salutation A', image: CATALOG['0020'].image, def: 3, unit: 'rounds' },
   SUNB: { id: 'SUNB', sanskrit: 'Surya Namaskara B', english: 'Sun Salutation B', image: CATALOG['0080'].image, def: 2, unit: 'rounds' }
 };
-META.SUNA = { cats: ['flow', 'warmup', 'standing'], lvl: 1, sided: false, pos: 'S' };
-META.SUNB = { cats: ['flow', 'standing'], lvl: 1, sided: false, pos: 'S' };
+META.SUNA = { cats: ['flow', 'warmup', 'standing'], lvl: 1, tier: 1, sided: false, pos: 'S' };
+META.SUNB = { cats: ['flow', 'standing'], lvl: 1, tier: 1, sided: false, pos: 'S' };
 const poseInfo = id => SPECIAL[id] || CATALOG[id];
-const LVL_NAME = ['', 'Beginner', 'Intermediate', 'Advanced'];
+const LVL_NAME = ['', 'Basic', 'Intermediate', 'Advanced', 'Expert'];
 const isHard = id => META[id].lvl === 3 || (META[id].lvl === 2 && META[id].cats.some(c => c === 'inversion' || c === 'arm' || c === 'backbend'));
 
 /* ---------- My flows ----------
@@ -3269,7 +3270,7 @@ function renderBuilder() {
       <span class="handle" aria-hidden="true">≡</span>
       ${imgTag(info, it.s === 'L' && m.sided ? 'flip' : '')}
       <div class="names"><div class="sk">${esc(info.sanskrit)}</div>
-        <div class="en">${esc(info.english)}${side}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span></div>
+        <div class="en">${esc(info.english)}${side}<span class="lvl lvl${m.tier}">${LVL_NAME[m.tier]}</span></div>
         <div class="fi-row">
           <button type="button" class="mini" data-act="dec" aria-label="Fewer ${unit}">−</button><output class="mini-out">${it.n}</output><button type="button" class="mini" data-act="inc" aria-label="More ${unit}">+</button>
           <span class="fi-unit">${unit}</span>
@@ -3354,7 +3355,7 @@ function pickerItems() {
   return all.filter(c => {
     const m = META[c.id];
     if (picker.cat !== 'all' && !m.cats.includes(picker.cat)) return false;
-    if (picker.lvl && m.lvl !== picker.lvl) return false;
+    if (picker.lvl && m.tier !== picker.lvl) return false;
     if (q && !`${c.sanskrit} ${c.english}`.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -3365,7 +3366,7 @@ function renderPicker() {
   $('poseGrid').innerHTML = items.length ? items.map(c => {
     const n = count(c.id), m = META[c.id];
     return `<button type="button" class="pose-card" data-id="${c.id}" aria-label="Add ${esc(c.english)}">
-      ${imgTag(c)}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span><span class="added"${n ? '' : ' hidden'}>✓ ${n}</span>
+      ${imgTag(c)}<span class="lvl lvl${m.tier}">${LVL_NAME[m.tier]}</span><span class="added"${n ? '' : ' hidden'}>✓ ${n}</span>
       <span class="sk">${esc(c.sanskrit)}</span><span class="en">${esc(c.english)}</span></button>`;
   }).join('') : '<div class="picker-empty">No poses match. Try another category or level.</div>';
   updatePickerDone();
@@ -3546,7 +3547,7 @@ const JOINT_WORDS = [[/knee|shin/, 'knee'], [/hip|pelvis|sit bone|seat/, 'hip'],
 function labItems() {
   return Object.values(CATALOG).sort((a, b) => a.id.localeCompare(b.id)).filter(c => {
     const m = META[c.id];
-    return m && m.cats.includes(LAB.cat) && (!LAB.lvl || m.lvl === LAB.lvl);
+    return m && m.cats.includes(LAB.cat) && (!LAB.lvl || m.tier === LAB.lvl);
   });
 }
 function openLab() {
@@ -3562,7 +3563,7 @@ function renderLab() {
   $('labList').innerHTML = items.length ? items.map(c => {
     const m = META[c.id];
     return `<li class="lab-item${off.has(c.id) ? ' off' : ''}" data-id="${c.id}">${imgTag(c)}
-      <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}${m.sided ? ' · both sides' : ''}<span class="lvl lvl${m.lvl}">${LVL_NAME[m.lvl]}</span></div></div>
+      <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}${m.sided ? ' · both sides' : ''}<span class="lvl lvl${m.tier}">${LVL_NAME[m.tier]}</span></div></div>
       <input type="checkbox" aria-label="Include ${esc(c.english)}"${off.has(c.id) ? '' : ' checked'}></li>`;
   }).join('') : '<div class="picker-empty">No poses in this category at this level.</div>';
   const n = items.filter(c => !off.has(c.id)).length;
@@ -4001,13 +4002,13 @@ function labTickLive() {
 }
 /* My challenges: at NAILED_AT or better, "Hold it" for a few seconds (longer for harder poses), then
    "Nailed it!" and the pose moves to Achievements (a two-sided pose once both sides are nailed). */
-const NAIL_SECS = [0, 3, 5, 8];   // by level: Beginner, Intermediate, Advanced
+const NAIL_SECS = [0, 3, 5, 8, 8];   // by level: Basic, Intermediate, Advanced, Expert
 const NAIL_WORDS = ['Nailed it!', 'Perfect!', 'Excellent!'];
 function labNailTick(pct, scored) {
   const c = lab.cur;
   if (lab.mode !== 'live' || !c || !CHAL.list.some(x => x.id === c.id) || CHAL.nailed[c.id + (c.side || '')]) return false;
   const n = c.nail || (c.nail = { t: 0, away: 0, low: 100 });
-  const need = NAIL_SECS[META[c.id].lvl] || 5;
+  const need = NAIL_SECS[META[c.id].tier] || 5;
   if (scored && pct >= NAILED_AT) {
     if (!n.t) { synth && synth.cancel(); labSpeak('Hold it.'); n.low = pct; }
     n.t += 0.1; n.away = 0; n.low = Math.min(n.low, pct);
@@ -4178,22 +4179,22 @@ function renderChal(newId) {
   const inList = new Set(CHAL.list.map(x => x.id)), inDone = new Set(CHAL.done.map(x => x.id));
   // The picker: every pose in the chosen category, easiest first.
   const pick = CHAL.cat ? Object.values(CATALOG).filter(c => META[c.id] && META[c.id].cats.includes(CHAL.cat))
-    .sort((a, b) => META[a.id].lvl - META[b.id].lvl || a.id.localeCompare(b.id)) : [];
+    .sort((a, b) => META[a.id].tier - META[b.id].tier || a.id.localeCompare(b.id)) : [];
   $('chalPick').hidden = !CHAL.cat; $('chalPickHint').hidden = !!CHAL.cat;
   $('chalPick').innerHTML = pick.map(c => {
     const st = inDone.has(c.id) ? '👑' : inList.has(c.id) ? '✓ Added' : '+ Add';
     return `<li class="lab-item" data-id="${c.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
-      <div class="en">${esc(c.english)}<span class="lvl lvl${META[c.id].lvl}">${LVL_NAME[META[c.id].lvl]}</span></div></div>
+      <div class="en">${esc(c.english)}<span class="lvl lvl${META[c.id].tier}">${LVL_NAME[META[c.id].tier]}</span></div></div>
       <span class="pick-add${st === '+ Add' ? '' : ' added'}">${st}</span></li>`;
   }).join('');
   $('chalN').textContent = CHAL.list.length ? `· ${CHAL.list.length}` : '';
   $('chalList').innerHTML = CHAL.list.length ? CHAL.list.map(x => {
     const c = CATALOG[x.id], b = chalBest(x.id);
-    const secs = NAIL_SECS[META[x.id].lvl] || 5, side = s => CHAL.nailed[x.id + s] ? '👑' : (b[s] || '–');
+    const secs = NAIL_SECS[META[x.id].tier] || 5, side = s => CHAL.nailed[x.id + s] ? '👑' : (b[s] || '–');
     const meta = b.R != null ? `Right ${side('R')} · left ${side('L')} · hold ${NAILED_AT}% for ${secs} s on each side`
       : `${b.score ? `Best ${b.score} · ` : ''}Hold ${NAILED_AT}% for ${secs} s to crown it`;
     return `<li class="lab-item chal-item" data-id="${x.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
-      <div class="en">${esc(c.english)}<span class="lvl lvl${META[x.id].lvl}">${LVL_NAME[META[x.id].lvl]}</span></div>
+      <div class="en">${esc(c.english)}<span class="lvl lvl${META[x.id].tier}">${LVL_NAME[META[x.id].tier]}</span></div>
       <div class="meta">${meta}</div>
       <div class="chal-btns"><button type="button" class="small-btn crown-btn" data-act="practise">▶ Practise with the camera</button>
       <button type="button" class="x" data-act="remove" aria-label="Remove ${esc(c.english)}">✕</button></div></div></li>`;
@@ -4273,7 +4274,7 @@ function drawShareCard() {
   let y = 960;
   g.fillStyle = '#2b2622'; g.font = '58px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 58;
   g.fillStyle = '#6f665c'; g.font = '38px system-ui, sans-serif'; g.fillText(c.english, W / 2, y); y += 50;
-  g.font = '30px system-ui, sans-serif'; g.fillText([LVL_NAME[m.lvl], ...catNames(shareId).slice(0, 2)].join(' · '), W / 2, y); y += 56;
+  g.font = '30px system-ui, sans-serif'; g.fillText([LVL_NAME[m.tier], ...catNames(shareId).slice(0, 2)].join(' · '), W / 2, y); y += 56;
   if (withScore) { g.fillStyle = '#9a5b3c'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Alignment ${x.score} / 100`, W / 2, y); y += 54; }
   if (note) {
     g.fillStyle = '#2b2622'; g.font = 'italic 36px Georgia, serif';
@@ -4306,7 +4307,7 @@ function drawPhotoCard(x, c, m, note, withScore) {
   const lines = note ? wrapLines((g.font = 'italic 36px Georgia, serif', g), `“${note}”`, W - 200).slice(0, 3) : [];
   let y = H - 120 - lines.length * 46 - (withScore ? 54 : 0) - 100;
   g.fillStyle = '#fff'; g.font = '62px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 54;
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '36px system-ui, sans-serif'; g.fillText(`${c.english} · ${LVL_NAME[m.lvl]}`, W / 2, y); y += 54;
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '36px system-ui, sans-serif'; g.fillText(`${c.english} · ${LVL_NAME[m.tier]}`, W / 2, y); y += 54;
   if (withScore) { g.fillStyle = '#f0c98a'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Alignment ${x.score} / 100`, W / 2, y); y += 54; }
   g.fillStyle = '#fff'; g.font = 'italic 36px Georgia, serif'; lines.forEach(l => { g.fillText(l, W / 2, y); y += 46; });
   g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '28px system-ui, sans-serif'; g.fillText(`${fmtDay(x.at)} · YogaCues`, W / 2, H - 70);
@@ -4332,7 +4333,7 @@ $('shareGo').addEventListener('click', async () => {
   const x = CHAL.done.find(d => d.id === shareId); if (!x) return;
   const c = CATALOG[shareId], note = $('shareNote').value.trim();
   x.note = note; chalSave();
-  const text = [`👑 I nailed ${c.english} (${c.sanskrit})!`, `${LVL_NAME[META[shareId].lvl]} · ${catNames(shareId).join(', ')}`,
+  const text = [`👑 I nailed ${c.english} (${c.sanskrit})!`, `${LVL_NAME[META[shareId].tier]} · ${catNames(shareId).join(', ')}`,
     x.score && $('shareScore').checked ? `Alignment score: ${x.score}/100` : '', note, 'Practised with YogaCues'].filter(Boolean).join('\n');
   const url = location.origin + location.pathname;
   const which = shareCardNow();   // the card on screen: the pose card or my photo card
