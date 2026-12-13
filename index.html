@@ -484,8 +484,8 @@
           </select>
           <!-- "Vary the warm-up" sits in the same row: new order and rounds each time -->
           <div class="warm-vary" id="warmVaryRow" title="Vary the warm-up: new order and rounds each time">
-            <span class="warm-vary-lbl">Vary</span>
             <label class="switch"><input type="checkbox" data-key="warmVary" aria-label="Vary the warm-up"><span class="slider"></span></label>
+            <span class="warm-vary-lbl">Vary</span>
           </div></div>
         <div class="row"><div>Breathing cue</div>
           <div style="display:flex;gap:6px;align-items:center">
@@ -791,7 +791,8 @@
 /* -------------------------------------------------------------------------
    POSE CATALOG — every pose once. Its breath count (hold) is stored per pose
    and used wherever the pose is held. sk/en must match the image file name:
-   images/<id>M_<sk>_<en> _guidance.webp
+   images/<level folder>/<id>M_<sk>_<en> _guidance.webp
+   (level folder from META + EXPERT below; keep images/_folders.json in step for the dev tools)
    sayEn: optional phonetic spelling for US/UK English voices.
    ------------------------------------------------------------------------- */
 const CATALOG = Object.fromEntries([
@@ -1013,7 +1014,7 @@ const STAND_IN = { '0001': '0700', '0002': '0700', '0003': '0700', '0004': '0700
   '2480': '0150', '2490': '0700', '2500': '1120', '2510': '1120', '2520': '0630', '2530': '2070', '2540': '2280', '2550': '2190',
   '2560': '2010', '2570': '2040', '2580': '0050', '2590': '1150', '2600': '0650', '2610': '0650', '2620': '0650', '2630': '0650',
   '2640': '0650', '2650': '0650', '2660': '2010', '2670': '2020', '2680': '2020', '2690': '2440' };
-Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
+// standIn is set once the image folders are known (after META, below).
 
 /* SEQUENCES — lists of steps that point into the catalog.
      m: 'inhale' | 'exhale'  one-breath vinyasa movement
@@ -1767,6 +1768,14 @@ const META = {};
   META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
 });
 Object.keys(CATALOG).forEach(id => { if (!META[id]) META[id] = { cats: ['standing'], lvl: 1, sided: false, pos: 'S' }; });
+/* Image folders by level: images/1-beginner … images/4-expert.
+   Expert is the hardest part of level 3; it is only a folder, the class levels above are unchanged. */
+const EXPERT = new Set(['2210', '2230', '2240', '2250', '2280', '2290', '2310', '2390', '2400', '2440', '2460', '2470',
+  '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690']);
+const IMG_DIRS = ['', '1-beginner', '2-intermediate', '3-advanced', '4-expert'];
+const imgDir = id => IMG_DIRS[EXPERT.has(id) ? 4 : META[id].lvl];
+Object.values(CATALOG).forEach(p => { p.image = p.image.replace(/^images\//, `images/${imgDir(p.id)}/`); });
+Object.entries(STAND_IN).forEach(([id, s]) => { CATALOG[id].standIn = CATALOG[s].image; });
 // Whole sun salutations can be added to a flow as one item; their count is rounds, not breaths.
 const SPECIAL = {
   SUNA: { id: 'SUNA', sanskrit: 'Surya Namaskara A', english: 'Sun Salutation A', image: CATALOG['0020'].image, def: 3, unit: 'rounds' },
@@ -2038,8 +2047,8 @@ const EN_NUM = ['', 'one','two','three','four','five','six','seven','eight','nin
 
 const $ = id => document.getElementById(id);
 // Image files follow NNNNM_... (male) / NNNNF_... (female). Missing female files fall back to male.
-const imgSrc = p => encodeURI(p.image.replace(/^(images\/\d+)[MF]_/, `$1${S.imageSet}_`));
-const maleSrc = p => encodeURI(p.image.replace(/^(images\/\d+)[MF]_/, '$1M_'));
+const imgSrc = p => encodeURI(p.image.replace(/^(images\/(?:[^/]+\/)?\d+)[MF]_/, `$1${S.imageSet}_`));
+const maleSrc = p => encodeURI(p.image.replace(/^(images\/(?:[^/]+\/)?\d+)[MF]_/, '$1M_'));
 document.addEventListener('error', e => {
   const img = e.target;
   if (img.tagName !== 'IMG') return;
