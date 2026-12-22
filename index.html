@@ -196,6 +196,12 @@
   .done { text-align: center; margin: auto 0; }
   .done h2 { font-size: 30px; margin: 0 0 8px; }
   .done p { color: var(--muted); }
+  #done { overflow-y: auto; }
+  #againBtn { margin-top: 12px; flex: none; }
+  .done-peak { margin: 14px auto; }
+  .done-peak img { display: block; margin: 0 auto 8px; width: min(64vw, 32vh, 260px); aspect-ratio: 1; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .done-peak .sk { font-size: 20px; margin-top: 2px; }
+  .done-peak .en { font-size: 14px; color: var(--muted); }
 
   /* ---------- My flow: home actions, builder, pose picker ---------- */
   .style-seg button { font-size: 13px; padding: 8px 3px; }
@@ -405,6 +411,8 @@
   .share-dlg { border: none; border-radius: 18px; padding: 16px; width: min(92vw, 400px); background: var(--card); color: var(--ink); }
   .share-dlg::backdrop { background: rgba(0,0,0,.35); }
   .share-dlg h3 { margin: 0 0 10px; font-size: 18px; font-weight: 500; }
+  .safe-dlg p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+  .safe-dlg .primary, .safe-dlg .secondary { padding: 12px 6px; font-size: 15px; }
   .share-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .share-cards::-webkit-scrollbar { display: none; }
   .share-cards canvas { flex: 0 0 100%; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; scroll-snap-align: center; box-sizing: border-box; }
@@ -818,8 +826,12 @@
   <!-- ============ DONE ============ -->
   <section class="screen" id="done">
     <div class="done">
-      <h2>Practice complete</h2>
+      <h2 id="doneTitle">Practice complete</h2>
       <p id="doneMeta"></p>
+      <!-- The practice ends on its best moment: the peak pose, if it was held -->
+      <div class="done-peak"><img id="donePeakImg" alt="">
+        <div class="lbl" id="donePeakLbl"></div>
+        <div class="serif sk" id="donePeakSk"></div><div class="en" id="donePeakEn"></div></div>
       <p class="serif" style="color:var(--accent);font-style:italic">Sthira sukham asanam — steady and at ease</p>
       <div id="tcKeepBox" hidden>
         <textarea id="tcNote" class="note-box" rows="2" maxlength="200" placeholder="Add a comment (optional): how it felt, what to work on…"></textarea>
@@ -874,7 +886,7 @@
       <h2 style="margin:0;font-size:22px;flex:1">Pose Lab</h2>
     </div>
     <div class="segmented lab-tabs" id="labTabs"><button type="button" data-val="practise">Practise</button><button type="button" data-val="challenges">👑 My challenges</button></div>
-    <p class="lab-intro" id="labIntro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
+    <p class="lab-intro" id="labIntro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well. Stop if it hurts: the camera checks shape, not safety.</p>
     <input class="picker-search lab-search" id="labSearch" type="search" placeholder="Search by name or category, like “hips”" aria-label="Search poses by name or category" autocomplete="off">
     <div class="cat-chips" id="labCats"></div>
     <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Basic</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button><button type="button" data-val="4">Expert</button></div>
@@ -913,6 +925,15 @@
     </div>
     <div class="flow-foot" id="labFoot"><button type="button" class="primary" id="labStart">Start</button></div>
   </section>
+
+  <!-- Safety note: before the first Pose Lab session and the first practice with Expert poses -->
+  <dialog id="safeDlg" class="share-dlg safe-dlg" aria-labelledby="safeTitle">
+    <h3 id="safeTitle">Before you start</h3>
+    <p id="safeLab">The camera checks the shape of a pose, not whether it is safe for you. Don’t push your body for a higher score.</p>
+    <p id="safeExpert"></p>
+    <p>Come out of a pose if you feel pain, numbness or dizziness. If you are injured, pregnant or have a health condition, ask a doctor or your teacher first.</p>
+    <div class="flow-foot"><button type="button" class="secondary" id="safeCancel">Not now</button><button type="button" class="primary" id="safeGo" autofocus>Got it, start</button></div>
+  </dialog>
 
   <dialog id="shareDlg" class="share-dlg">
     <h3>Share your achievement</h3>
@@ -3000,7 +3021,8 @@ function nextCallout(n) {
 /* ---------------- Practice engine ----------------
    Time is split into half-breaths (inhale / exhale), each breathSecs / 2; moving takes longer (moveSecs).
    A held pose of N breaths = 2N half-breaths. A movement = 1 half-breath. */
-const state = { idx: 0, half: 0, elapsed: 0, paused: false, waiting: false, timer: null, last: 0, startedAt: 0, running: false };
+const state = { idx: 0, half: 0, elapsed: 0, paused: false, waiting: false, timer: null, last: 0, startedAt: 0, running: false,
+  held: new Set(), halves: 0, active: 0, peakId: '' };   // for the summary: poses held, half-breaths, seconds without pauses, the class's peak
 // A pose with `enter` starts with one entry breath (e.g. exhale into Downward Dog), then holds.
 const offOf = p => p.enter ? 1 : 0;
 const halvesFor = p => p.movement ? 1 : p.hold * 2 + offOf(p);
@@ -3027,7 +3049,8 @@ async function startPractice() {
   warmSeed = (Math.random() * 2 ** 32) >>> 0;   // next time: a fresh shuffle / surprise
   // Teacher's Choice: remember this class (the summary can keep it), then draw a new one for next time.
   lastTC = S.sequence === 'tc' ? { flow: JSON.parse(JSON.stringify(SEQUENCES.tc.flow)), level: S.tcLevel, minutes: S.tcMinutes } : null;
-  if (lastTC) { S.tcSeed = (Math.random() * 2 ** 32) >>> 0; save(); TC = null; }
+  state.peakId = (lastTC && TC && TC.peakId) || '';
+  if (lastTC) { S.tcSeed =(Math.random() * 2 ** 32) >>> 0; save(); TC = null; }
   if (!POSES.length) { wakeOff(); return; }
   const useMic = S.source === 'mic';
   let micBlocked = false;
@@ -3052,6 +3075,7 @@ async function startPractice() {
   if (S.cueStyle === 'drone') droneStart();
   state.running = true;
   state.startedAt = Date.now();
+  state.held = new Set(); state.halves = 0; state.active = 0;
   show('practice');
   state.paused = false; $('pauseBtn').textContent = 'Pause';
   state.last = performance.now();
@@ -3251,6 +3275,7 @@ function enterPose(i) {
 
 function tick() {
   const now = performance.now(), dt = (now - state.last) / 1000; state.last = now;
+  if (!state.paused) state.active += dt;
   if (state.paused || state.waiting) return;
   if (pos.on && posGate(POSES[state.idx], dt)) return render();
   const halfDur = halfOf(POSES[state.idx], state.half);
@@ -3267,7 +3292,7 @@ function tick() {
 function completeHalf(carry) {
   const p = POSES[state.idx];
   state.elapsed = carry;
-  state.half++;
+  state.half++; state.halves++;
   if (state.half >= halvesFor(p)) {
     state.half = halvesFor(p);
     if (S.mode === 'auto') return advance(1);
@@ -3353,15 +3378,38 @@ function render() {
 function advance(dir) {
   const i = state.idx + dir;
   if (i < 0) return;
+  // A held pose counts as practised once at least half of it was held (tapping Next past it does not count).
+  const p = POSES[state.idx];
+  if (!p.movement && state.half >= halvesFor(p) / 2) state.held.add(p.id);
   if (i >= POSES.length) return finish();
   enterPose(i);
 }
 
+// The pose the summary ends on: the class's peak if it was held, else the hardest pose held
+// (the later one on a tie), else Samasthitih for a gentle or skipped practice.
+function donePeak() {
+  if (state.held.has(state.peakId)) return { c: CATALOG[state.peakId], label: 'Today’s peak pose' };
+  const top = [...state.held].filter(id => META[id].tier > 1 && !META[id].cats.some(k => k === 'warmup' || k === 'rest'))
+    .reduce((a, id) => !a || META[id].tier >= META[a].tier ? id : a, '');
+  return top ? { c: CATALOG[top], label: 'Highlight of your practice' } : { c: CATALOG['0010'], label: '' };
+}
+
 function finish() {
   stopPractice();
-  say('Practice complete.');
-  const secs = Math.round((Date.now() - state.startedAt) / 1000);
-  $('doneMeta').textContent = `${POSES.length} poses · ${Math.floor(secs / 60)}m ${secs % 60}s`;
+  const held = state.held.size, all = new Set(POSES.filter(p => !p.movement).map(p => p.id)).size;
+  const title = held ? 'Practice complete' : 'See you on the mat';
+  say(`${title}.`);
+  const secs = Math.round(state.active), breaths = Math.floor(state.halves / 2);
+  const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
+  $('doneTitle').textContent = title;
+  $('doneMeta').textContent = held
+    ? [held < all ? `${held} of ${n(all, 'pose')}` : n(held, 'pose'), n(breaths, 'breath'), `${Math.floor(secs / 60)}m ${secs % 60}s`].join(' · ')
+    : 'No poses held this time';
+  const pk = donePeak();
+  setImg($('donePeakImg'), pk.c);
+  $('donePeakLbl').textContent = pk.label; $('donePeakLbl').hidden = !pk.label;
+  $('donePeakSk').textContent = pk.c.sanskrit; $('donePeakEn').textContent = pk.c.english;
+  $('donePeakSk').hidden = $('donePeakEn').hidden = !pk.label;
   $('progressBar').style.width = '100%';
   $('tcKeepBox').hidden = !lastTC; $('tcNote').value = '';
   show('done');
@@ -4461,8 +4509,9 @@ function labTab(tab) {
   [...$('labTabs').children].forEach(b => b.classList.toggle('on', b.dataset.val === tab));
   ['labCats', 'labLvl', 'labBody', 'labFoot'].forEach(id => { $(id).hidden = ch; });
   $('chalBody').hidden = !ch;
-  $('labIntro').textContent = ch ? `Set poses to work toward and practise them with the camera. Hold one at ${NAILED_AT}% or better (at most 1% off) and it’s nailed: it gets its crown.`
-    : 'Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.';
+  $('labIntro').textContent = (ch ? `Set poses to work toward and practise them with the camera. Hold one at ${NAILED_AT}% or better (at most 1% off) and it’s nailed: it gets its crown.`
+    : 'Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.')
+    + ' Stop if it hurts: the camera checks shape, not safety.';
   if (ch) renderChal(); else renderLab();
 }
 $('labTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) labTab(b.dataset.val); });
@@ -4788,6 +4837,43 @@ $('shareGo').addEventListener('click', async () => {
   });
   const stop = window.stopPractice;
   window.stopPractice = () => { stop(); fit(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+})();
+
+/* ---------------- Safety note ----------------
+   Shown once before Pose Lab and once before Expert poses. It catches the tap on a start button before
+   the app does; "Got it, start" taps that button again, so sound and camera still start from a tap. */
+(() => {
+  const KEY = 'yogaCues.safety.v1', dlg = $('safeDlg');
+  let seen = {}, btn = null, kinds = [];
+  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { seen = {}; }
+  // The pose ids a start button is about to play.
+  const idsFor = b => {
+    if (b.id === 'startBtn') { buildSequence(); return POSES.map(p => p.id); }
+    if (b.id === 'flowPlay') return editing ? editing.steps.map(x => x.p) : [];
+    if (b.id === 'labStart') { const off = new Set(LAB.off); return labItems().map(c => c.id).filter(id => !off.has(id)); }
+    return [b.closest('[data-id]').dataset.id];
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#startBtn, #flowPlay, #labStart, #chalList [data-act="practise"]');
+    if (!b) return;
+    const isLab = b.id !== 'startBtn' && b.id !== 'flowPlay';
+    const experts = [...new Set(idsFor(b))].filter(id => CATALOG[id] && META[id].tier === 4).map(id => CATALOG[id].english);
+    kinds = [isLab && !seen.lab && 'lab', experts.length && !seen.expert && 'expert'].filter(Boolean);
+    if (!kinds.length) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    btn = b;
+    $('safeLab').hidden = !kinds.includes('lab');
+    $('safeExpert').hidden = !kinds.includes('expert');
+    $('safeExpert').textContent = `This includes ${experts.length === 1 ? 'an Expert pose' : 'Expert poses'}: ${experts.slice(0, 2).join(', ')}${experts.length > 2 ? ` and ${experts.length - 2} more` : ''}. Skip any pose you haven’t learned with a teacher.`;
+    dlg.showModal();
+  }, true);
+  $('safeCancel').addEventListener('click', () => dlg.close());
+  $('safeGo').addEventListener('click', () => {
+    kinds.forEach(k => { seen[k] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* not stored: asked again next time */ }
+    dlg.close();
+    if (btn) btn.click();
+  });
 })();
 
 /* ---------------- Full-screen Pose Lab ----------------
