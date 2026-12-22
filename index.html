@@ -264,6 +264,15 @@
   .home-foot.two { display: flex; gap: 8px; }
   .home-foot.two .secondary { flex: 1; padding: 15px 8px; }
   .home-foot.two .primary { flex: 1.6; }
+  .lab-search { flex: none; width: 100%; box-sizing: border-box; margin: 0 0 6px; }
+  .chal-add-find { flex: none; } .chal-add-find .lab-search { margin: 0; }
+  .snap-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .snap-flash::before { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: snapFlash .75s ease-out; }
+  .snap-flash img { position: absolute; left: 50%; top: 42%; width: 46%; max-width: 240px; border: 6px solid #fff; border-bottom-width: 26px; border-radius: 6px; box-shadow: 0 10px 34px rgba(0,0,0,.45);
+    transform: translate(-50%, -50%) rotate(-3deg); opacity: 0; animation: snapShot 2.6s ease-out .25s both; }
+  @keyframes snapFlash { 0%, 22% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes snapShot { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.25) rotate(-3deg); } 12%, 80% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg); } }
+  @media (prefers-reduced-motion: reduce) { .snap-flash::before { animation: none; } }
   .lab-intro { font-size: 13px; color: var(--muted); line-height: 1.4; margin: 0 0 8px; flex: none; }
   .lab-list { list-style: none; margin: 0; padding: 0; }
   /* Press and hold a pose in a list: a large preview fills half the screen until release. */
@@ -384,6 +393,7 @@
   .chal-item img { width: 64px; height: 64px; }
   .chal-btns .small-btn { padding: 6px 9px; }
   .chal-btns .crown-btn { background: var(--accent-soft); border-color: #dcc0b1; color: var(--accent); }
+  .chal-done .chal-btns { flex-wrap: wrap; }
   .chal-btns .x { border: none; background: none; color: var(--muted); font-size: 16px; padding: 4px; cursor: pointer; }
   .chal-done { background: #fffaf2; border-color: #e8d3a8; }
   .chal-done .crown { font-size: 22px; flex: none; }
@@ -407,6 +417,179 @@
   .share-opt { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 8px; }
   .share-opt input { width: 18px; height: 18px; accent-color: var(--accent); }
   .lab-demo { font-size: 12px; color: var(--accent); background: #fff6f0; border: 1px solid #ecd3c4; border-radius: 10px; padding: 8px 10px; margin: 0 0 10px; line-height: 1.4; }
+
+  /* ---------- Full-screen practice (.full is set while a practice runs; .cam = "My position") ---------- */
+  #practice.full { position: fixed; inset: 0; height: auto; padding: 0; z-index: 20; background: #f3eee3; --nx-w: 78px;
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+  #practice.full .mid { position: absolute; inset: 0; display: block; }
+  #practice.full .stage { position: absolute; inset: 0; border: 0; border-radius: 0; background: transparent; }
+  /* Size and place come from fit() below, which zooms to the body. */
+  #practice.full .stage img#curImg { inset: auto; max-width: none; object-fit: fill; }
+
+  /* Top: a hairline of progress, the name on the left, the step count on the right */
+  #practice.full .topbar { position: absolute; inset: 0 0 auto 0; z-index: 5; pointer-events: none; }
+  #practice.full .progress { position: absolute; inset: 0 0 auto 0; height: calc(4px + var(--st)); border-radius: 0; background: rgba(43,39,35,.08); }
+  #practice.full .pose-count { position: absolute; right: 16px; top: calc(20px + var(--st)); font-size: 12px; }
+  #practice.full #exitBtn { position: absolute; right: 12px; top: calc(44px + var(--st)); width: 44px; height: 44px; border-radius: 50%; pointer-events: auto; }
+  #practice.full .pose-names { left: 16px; top: calc(14px + var(--st)); bottom: auto; max-width: calc(100% - 96px); padding: 0; background: none; z-index: 3; }
+  #practice.full .pose-names .sk { font-size: 25px; line-height: 1.15; }
+  #practice.full .pose-names .en { font-size: 14px; }
+  #practice.full .vinyasa-badge { left: 16px; top: var(--badge-top, 80px); max-width: calc(100% - 84px); z-index: 3; font-size: 13px; padding: 5px 12px; border-radius: 14px; }
+
+  /* Bottom: ring + breath on the left, next pose on the right */
+  #practice.full .breath-panel { position: absolute; left: 14px; bottom: calc(14px + var(--sb)); right: 104px; height: 84px; padding: 0; border: 0; background: none;
+    flex-direction: row-reverse; justify-content: flex-end; gap: 14px; z-index: 3; }
+  #practice.full .breath-ring { width: 84px; height: 84px; }
+  #practice.full .breath-ring .count b { font-size: 30px; }
+  #practice.full .phase #phaseWord { font-size: 26px; }
+  #practice.full .phase .sk-count { margin-left: 0; display: block; font-size: 17px; }
+  #practice.full .phase:has(.sk-count:not(:empty)) #phaseWord { display: block; }
+  #practice.full .phase small { display: none; }
+  #practice.full .guidance { position: absolute; left: 16px; right: 104px; bottom: calc(106px + var(--sb)); height: auto; padding: 0; z-index: 3; font-size: 14px; transition: opacity .6s; }
+  #practice.full .next { right: 14px; bottom: calc(14px + var(--sb)); z-index: 3; padding: 0; gap: 2px; border: 0; background: none; }
+  #practice.full .next img { border: 1px solid rgba(43,39,35,.12); border-radius: 12px; background: transparent; }
+  #practice.full .next .nm { font-size: 12px; }
+  #practice.full .ready-note { position: absolute; left: 16px; right: 104px; bottom: calc(150px + var(--sb)); text-align: left; z-index: 3; font-size: 14px; }
+
+  /* Buttons work like a video player: tap the picture to show them, they fade by themselves */
+  #practice.full .controls { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); justify-content: center; align-items: center; gap: 26px; z-index: 6; pointer-events: none; }
+  #practice.full .controls button { flex: none; width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 0; font-size: 0; pointer-events: auto;
+    background: rgba(43,39,35,.62); color: #fff; }
+  #practice.full .controls button.main { width: 78px; height: 78px; background: rgba(43,39,35,.82); }
+  #practice.full .controls button::before { font-size: 30px; line-height: 1; }
+  #practice.full #prevBtn::before { content: "‹"; font-size: 38px; } #practice.full #nextBtn::before { content: "›"; font-size: 38px; }
+  #practice.full #pauseBtn::before { content: ""; display: inline-block; width: 22px; height: 26px; border: solid #fff; border-width: 0 7px; box-sizing: border-box; }
+  #practice.full.paused #pauseBtn::before { width: 0; height: 0; border: solid transparent; border-width: 14px 0 14px 24px; border-left-color: #fff; margin-left: 6px; }
+  #practice.full .controls, #practice.full #exitBtn { transition: opacity .25s; }
+  #practice.full:not(.ctrls) .controls, #practice.full:not(.ctrls) #exitBtn { opacity: 0; }
+  #practice.full:not(.ctrls) .controls button, #practice.full:not(.ctrls) #exitBtn { pointer-events: none; }
+  #practice.full.quiet:not(.ctrls) .guidance { opacity: 0; }
+
+  /* Phone turned sideways: the texts move to the corners and the pose gets the full height */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #practice.full .pose-names { max-width: 24vw; }
+    #practice.full .pose-names .sk { font-size: 21px; }
+    #practice.full .vinyasa-badge { max-width: 24vw; }
+    #practice.full .guidance { display: none; }
+    #practice.full .breath-panel { right: auto; width: 24vw; }
+  }
+
+  /* ---------- "My position": the camera ---------- */
+  #practice.full .stage.live { background: transparent; }
+  #practice.full.cam .stage.live.refbig img#curImg, #practice.full.cam .stage.live.refbig #posSkel { inset: auto; }
+  #practice.full.cam #exitBtn { right: auto; left: 12px; top: var(--score-top, 84px); }
+  #practice.full.cam .phase small { display: block; font-size: 12px; }
+  /* The match score. Getting into the pose: in the ring's place, since no breaths are counted yet. */
+  #practice.full.cam .lab-score-live { inset: auto; left: 14px; bottom: calc(14px + var(--sb)); top: auto; right: auto; transform: none; width: 84px; height: 84px; min-width: 0; margin: 0;
+    padding: 18px 0 0; border-radius: 50%; box-sizing: border-box; text-align: center; font-size: 32px; background: #2b2723; z-index: 4; pointer-events: none; }
+  #practice.full.cam .lab-score-live small { font-size: 10px; }
+  /* You are the small window, bottom right, where "Next" will be once you hold */
+  #practice.full.cam:not(.cambig) .stage .cam { inset: auto; right: 14px; bottom: calc(14px + var(--sb)); width: 108px; height: 144px; border-radius: 14px; }
+  #practice.full.cam:not(.cambig) .next { visibility: hidden !important; }
+  #practice.full.cam:not(.cambig) .breath-panel, #practice.full.cam:not(.cambig) .guidance, #practice.full.cam:not(.cambig) .ready-note { right: 134px; }
+  /* The correction takes the guidance's place */
+  #practice.full.cam .ready-note { bottom: calc(108px + var(--sb)); font-size: 18px; line-height: 1.25; font-weight: 600; }
+  #practice.full.cam:has(.ready-note:not(:empty)) .guidance { opacity: 0; }
+
+  /* Holding: you fill the screen; light text on soft shadows */
+  #practice.full.cambig { background: #2b2723; color: #fff; }
+  #practice.full.cambig .stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(rgba(20,17,14,.62), rgba(20,17,14,0) 19%, rgba(20,17,14,0) 72%, rgba(20,17,14,.78)); }
+  #practice.full.cambig .pose-names .en, #practice.full.cambig .pose-count, #practice.full.cambig .phase small, #practice.full.cambig .next { color: rgba(255,255,255,.82); }
+  #practice.full.cambig .next .nm, #practice.full.cambig .guidance { color: #fff; }
+  #practice.full.cambig .phase .sk-count, #practice.full.cambig .ready-note { color: #ffd9c4; }
+  #practice.full.cambig .progress { background: rgba(255,255,255,.28); }
+  #practice.full.cambig .breath-ring { background: rgba(251,248,241,.93); border-radius: 50%; }
+  #practice.full.cambig .next img { background: #f6f2e9; }
+  #practice.full.cambig .stage img#curImg, #practice.full.cambig .stage #posSkel { inset: calc(46px + var(--st)) 14px auto auto; width: 116px; height: 116px; box-sizing: border-box; }
+  #practice.full.cambig .pose-names { max-width: calc(100% - 96px); }
+  #practice.full.cambig .lab-score-live { top: var(--score-top, 84px); bottom: auto; left: 16px; width: 62px; height: 62px; padding-top: 13px; font-size: 24px; background: rgba(30,27,24,.72); }
+  #practice.full.cambig #exitBtn { top: calc(var(--score-top, 84px) + 72px); }
+  #practice.full.cambig .vinyasa-badge { max-width: calc(100% - 160px); }
+  #practice.full.cambig .breath-ring .count b { color: var(--ink); }
+  #practice.full.cam .guidance { transition: none; }
+
+  /* ---------- Pose Lab ---------- */
+  #labRun.full { position: fixed; inset: 0; height: auto; padding: 0; z-index: 20; background: #f3eee3; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+  #labRun.full .lab-stage { position: absolute; inset: 0; border: 0; border-radius: 0; background: transparent; }
+  #labRun.full .lab-stage .fig img, #labRun.full .lab-stage .fig svg { inset: auto; max-width: none; object-fit: fill; }
+  #labRun.full .lab-badge { display: none; }
+  #labRun.full .topbar { position: absolute; inset: 0 0 auto 0; z-index: 7; pointer-events: none; }
+  #labRun.full .progress { position: absolute; inset: 0 0 auto 0; height: calc(4px + var(--st)); border-radius: 0; background: rgba(43,39,35,.08); }
+  #labRun.full .pose-count { position: absolute; right: 16px; top: calc(20px + var(--st)); font-size: 12px; }
+  #labRun.full #labExit { position: absolute; left: 12px; top: var(--score-top, 84px); width: 44px; height: 44px; border-radius: 50%; pointer-events: auto; }
+  #labRun.full .lab-names { left: 16px; right: 80px; top: calc(14px + var(--st)); bottom: auto; padding: 0; background: none; z-index: 5; pointer-events: none; }
+  #labRun.full .lab-names .sk { font-size: 25px; line-height: 1.15; }
+  #labRun.full .lab-names .en { font-size: 14px; }
+
+  /* Bottom: the ring, with one line on what to do. Read from 2-3 m away, so it is large. */
+  #labRun.full .lab-panel { position: absolute; left: 14px; right: 16px; bottom: calc(14px + var(--sb)); height: 108px; padding: 0; border: 0; background: none; z-index: 5; pointer-events: none;
+    flex-direction: row-reverse; justify-content: flex-end; gap: 14px; }
+  #labRun.full .lab-panel .breath-ring { width: 108px; height: 108px; pointer-events: auto; background: rgba(43,39,35,.86); border-radius: 50%; }
+  #labRun.full .lab-panel .breath-ring circle:first-child { stroke: rgba(255,255,255,.18); }
+  #labRun.full .lab-panel .breath-ring #labArc { stroke: #e9a27e; }
+  #labRun.full .lab-panel .breath-ring .count b { font-size: 46px; color: #fff; }
+  #labRun.full .lab-panel .breath-ring .count span { font-size: 11px; color: rgba(255,255,255,.8); }
+  #labRun.full .lab-panel .st { font-size: 28px; }
+  #labRun.full .lab-panel small { font-size: 14px; line-height: 1.3; }
+  #labRun.full .lab-text { position: absolute; left: 16px; right: 16px; bottom: calc(132px + var(--sb)); min-height: 0; text-align: left; z-index: 5; font-size: 15px; pointer-events: none; }
+  #labRun.full .lab-text.fix { font-size: 26px; line-height: 1.2; }
+
+  /* Learning: you are the small window, bottom right */
+  #labRun.full .lab-stage.live.learn .cam { inset: auto; right: 14px; bottom: calc(14px + var(--sb)); width: 108px; height: 144px; aspect-ratio: auto; border-radius: 14px; z-index: 6; cursor: pointer; }
+  #labRun.full:not(.cambig):has(.lab-stage.live) .lab-text, #labRun.full:not(.cambig):has(.lab-stage.live) .lab-panel { right: 134px; }
+  #labRun.full[data-phase="learn"] .lab-panel .breath-ring { width: 84px; height: 84px; cursor: pointer; }
+  #labRun.full[data-phase="learn"] .lab-panel { height: 84px; }
+  #labRun.full[data-phase="learn"] .lab-panel .st { font-size: 24px; }
+  #labRun.full[data-phase="learn"] .lab-panel small { font-size: 12.5px; }
+  #labRun.full[data-phase="learn"] .lab-panel .breath-ring .count b { font-size: 32px; }
+  #labRun.full[data-phase="learn"] .lab-text { bottom: calc(108px + var(--sb)); }
+
+  /* Adjusting and holding: you fill the screen */
+  #labRun.full.cambig { background: #2b2723; color: #fff; }
+  #labRun.full.cambig .lab-stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(rgba(20,17,14,.62), rgba(20,17,14,0) 19%, rgba(20,17,14,0) 66%, rgba(20,17,14,.82)); }
+  #labRun.full.cambig .lab-names .en, #labRun.full.cambig .pose-count, #labRun.full.cambig .lab-panel small { color: rgba(255,255,255,.85); }
+  #labRun.full.cambig .progress { background: rgba(255,255,255,.28); }
+  #labRun.full.cambig .lab-text { font-size: 18px; }
+  #labRun.full.cambig .lab-text.fix { color: #ffd9c4; font-size: 26px; }
+  #labRun.full.cambig .lab-stage .fig { inset: calc(46px + var(--st)) 14px auto auto; width: 134px; height: 134px; aspect-ratio: auto; border-radius: 14px; cursor: pointer; }
+  /* One match number, not two: big in the ring while you adjust, small at the top while the ring counts breaths */
+  #labRun.full .lab-score-live { top: var(--score-top, 84px); left: 16px; width: 66px; height: 66px; min-width: 0; box-sizing: border-box; padding: 14px 0 0; border-radius: 50%; font-size: 25px; pointer-events: none; }
+  #labRun.full .lab-score-live small { font-size: 9px; }
+  #labRun.full[data-phase="adjust"] .lab-score-live { display: none !important; }
+  #labRun.full.cambig #labExit { top: calc(var(--score-top, 84px) + 76px); }
+  #labRun.full[data-phase="adjust"][data-grade="good"] .breath-ring b { color: #7ee08a; } #labRun.full[data-phase="adjust"][data-grade="good"] #labArc { stroke: #7ee08a !important; }
+  #labRun.full[data-phase="adjust"][data-grade="mid"] .breath-ring b { color: #ffd27a; } #labRun.full[data-phase="adjust"][data-grade="mid"] #labArc { stroke: #ffd27a !important; }
+  #labRun.full[data-phase="adjust"][data-grade="bad"] .breath-ring b { color: #ff9a84; } #labRun.full[data-phase="adjust"][data-grade="bad"] #labArc { stroke: #ff8a70 !important; }
+
+  /* Without the camera (demo): the joints are drawn on the picture */
+  #labRun.full .lab-stage.cam .fig img { opacity: 1; filter: none; }
+  #labRun.full .lab-stage.cam .fig svg { filter: drop-shadow(0 0 2px rgba(43,39,35,.8)); }
+
+  /* The buttons, with their names since "Picture" and "Hear again" have no known sign */
+  #labRun.full .controls { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); justify-content: center; align-items: center; gap: 18px; z-index: 6; pointer-events: none; transition: opacity .25s; }
+  #labRun.full .controls button { flex: none; width: 82px; height: 82px; padding: 0; border: 0; border-radius: 50%; font-size: 11.5px; line-height: 1.2; background: rgba(43,39,35,.7); color: #fff; pointer-events: auto; }
+  #labRun.full .controls button.main { width: 98px; height: 98px; font-size: 13px; background: rgba(43,39,35,.86); }
+  #labRun.full .controls button::before { display: block; font: 24px/1.1 system-ui, sans-serif; margin-bottom: 3px; }
+  #labRun.full #labExit { transition: opacity .25s; }
+  #labRun.full:not(.ctrls) .controls, #labRun.full:not(.ctrls) #labExit { opacity: 0; }
+  #labRun.full:not(.ctrls) .controls button, #labRun.full:not(.ctrls) #labExit { pointer-events: none; }
+  #labRun.full[data-phase="starting"] #labExit { opacity: 1; pointer-events: auto; }
+  #labRun.full #labMain::before { content: "II"; font-weight: 700; } #labRun.full.paused #labMain::before { content: "\25B6\FE0E"; }
+  #labRun.full[data-phase="learn"] #labMain::before { content: "\2713"; }
+  #labRun.full[data-phase="learn"] #labPrev::before { content: "\21BB"; }
+
+  @media (orientation: landscape) and (max-height: 600px) {
+    #labRun.full .lab-names { right: auto; max-width: 24vw; } #labRun.full .lab-names .sk { font-size: 21px; }
+    #labRun.full:not(.cambig) .lab-text:not(.fix) { display: none; }
+    #labRun.full .lab-panel { right: auto !important; width: 26vw; }
+    #labRun.full.cambig .lab-text { right: auto; max-width: 34vw; }
+  }
+  #practice.full.cambig #exitBtn, #labRun.full.cambig #labExit { color: #fff; background: rgba(43,39,35,.7); border-color: transparent; }
+  /* Corrections stay readable in a bright room */
+  #labRun.full.cambig .lab-text.fix:not(:empty) { right: auto; max-width: calc(100% - 28px); left: 14px; padding: 6px 14px 8px; border-radius: 14px; background: rgba(43,39,35,.78); box-sizing: border-box; }
+  #practice.full.cambig .ready-note:not(:empty) { right: auto; left: 14px; max-width: calc(100% - 118px); padding: 5px 12px 6px; border-radius: 12px; background: rgba(43,39,35,.78); }
 </style>
 </head>
 <body>
@@ -696,6 +879,7 @@
     </div>
     <div class="segmented lab-tabs" id="labTabs"><button type="button" data-val="practise">Practise</button><button type="button" data-val="challenges">👑 My challenges</button></div>
     <p class="lab-intro" id="labIntro">Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.</p>
+    <input class="picker-search lab-search" id="labSearch" type="search" placeholder="Search by name or category, like “hips”" aria-label="Search poses by name or category" autocomplete="off">
     <div class="cat-chips" id="labCats"></div>
     <div class="segmented lvl-seg" id="labLvl"><button type="button" data-val="0">All levels</button><button type="button" data-val="1">Basic</button><button type="button" data-val="2">Intermediate</button><button type="button" data-val="3">Advanced</button><button type="button" data-val="4">Expert</button></div>
     <!-- My challenges: poses I'm working toward; each one nailed moves to Achievements with a crown -->
@@ -705,17 +889,18 @@
       <button type="button" class="secondary chal-addbtn" id="chalAddBtn">＋ Add new challenges</button>
       <div class="chal-h">👑 Achievements <small id="chalDoneN"></small></div>
       <ul class="lab-list" id="chalDone"></ul>
-      <div class="row chal-snap"><div>Snap a photo when I nail a pose<div class="hint">The camera takes one picture at the moment you nail it, for your achievement card. It stays on this phone</div></div>
+      <div class="row chal-snap"><div>Snap a photo when I nail a pose<div class="hint">The camera takes one picture at the moment you nail it, and the screen flashes. It is saved only inside YogaCues on this phone. To keep it in your photos, tap Save photo on the achievement</div></div>
         <label class="switch"><input type="checkbox" id="chalSnap"><span class="slider"></span></label></div>
     </div>
     <!-- Add new challenges: a full-screen window over My challenges -->
     <dialog class="chal-add-dlg" id="chalAddDlg" aria-labelledby="chalAddTitle">
       <div class="chal-add-top"><button type="button" class="icon-btn" id="chalAddClose" aria-label="Close">←</button>
         <h3 id="chalAddTitle">Add new challenges</h3></div>
-      <p class="chal-add-hint">Pick a category, then tap a pose to add it. Tap again to remove it.</p>
+      <p class="chal-add-hint">Search or pick a category, then tap a pose to add it. Tap again to remove it.</p>
+      <div class="chal-add-find"><input class="picker-search lab-search" id="chalSearch" type="search" placeholder="Search by name or category, like “hips”" aria-label="Search poses by name or category" autocomplete="off"></div>
       <div class="cat-chips" id="chalCats"></div>
       <ul class="lab-list" id="chalPick" hidden></ul>
-      <div class="chal-empty" id="chalPickHint">Choose a category above to see its poses.</div>
+      <div class="chal-empty" id="chalPickHint">Search or choose a category above to see poses.</div>
       <div class="chal-add-foot"><button type="button" class="primary" id="chalAddDone">Done</button></div>
     </dialog>
     <div class="scroll-body" id="labBody">
@@ -771,6 +956,9 @@
       <button type="button" id="labSkip">Skip ›</button>
     </div>
   </section>
+
+  <!-- The camera flash when a photo is taken, and the photo itself for a moment -->
+  <div class="snap-flash" id="snapFlash" hidden aria-hidden="true"><img id="snapShot" alt=""></div>
 
   <section class="screen" id="labDone">
     <div class="screen-head"><h2 style="margin:0;font-size:22px;flex:1">Pose Lab summary</h2></div>
@@ -976,6 +1164,8 @@ const CATALOG = Object.fromEntries([
   ['2670', 'Parsva Bhuja Dandasana', 'Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot hooked on the upper arm, lean and extend the bottom leg to the side.'],
   ['2680', 'Parsva Bhuja Dandasana (prep)', 'Baby Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot on the upper arm, lean and lift the hips; the bottom knee stays bent.'],
   ['2690', 'Yoga Dandasana', "Yogi's Staff Pose", 5, 'Sit, one leg folded back beside the hip, the other foot drawn up into the armpit, the arm wraps over it. Other arm reaches forward. Chest tall.'],
+  ['2700', 'Simhasana II', 'Lion Pose in Lotus', 5, 'From full lotus, lean forward onto the hands, arms straight, lift the hips onto the knees. Arch the back, tongue out, gaze up.', 'Simhaasana two'],
+  ['2710', 'Simhasana II (backbend)', 'Arched Lion in Lotus', 5, 'From full lotus, hands on the floor in front, lower the knees behind you and press the hips forward. Thighs and torso in one long arch, tongue out, gaze up.', 'Simhaasana two, backbend'],
   // Optional warm-up (seated). Until their images exist, a similar pose stands in (STAND_IN below).
   ['0001', 'Sukhasana', 'Easy Pose', 6, 'Sit cross-legged, spine tall, hands on the knees. Soft gaze.'],
   ['0002', 'Urdhva Hasta Sukhasana', 'Seated Arms Up', 5, 'Sweep the arms up overhead, palms facing.'],
@@ -1763,15 +1953,17 @@ const META = {};
 2660 arm,balance 3 s Q
 2670 arm,twist,balance 3 s Q
 2680 arm,twist 2 s Q
-2690 seated,hip,bind 3 s T`.split('\n').forEach(l => {
+2690 seated,hip,bind 3 s T
+2700 seated,hips 2 - K
+2710 seated,hips,backbend 3 - K`.split('\n').forEach(l => {
   const [id, cats, lvl, sided, pos] = l.trim().split(/\s+/);
   META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
 });
 Object.keys(CATALOG).forEach(id => { if (!META[id]) META[id] = { cats: ['standing'], lvl: 1, sided: false, pos: 'S' }; });
 /* Four shown levels: Basic, Intermediate, Advanced, Expert (tier 1-4), and image folders images/1-basic … images/4-expert.
    Expert is the hardest part of level 3: lvl stays 3 so classes are built as before; tier is what the app shows and filters by. */
-const EXPERT = new Set(['2210', '2230', '2240', '2250', '2280', '2290', '2310', '2390', '2400', '2440', '2460', '2470',
-  '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690']);
+const EXPERT = new Set(['0440', '0450', '0560', '2210', '2230', '2240', '2250', '2280', '2290', '2310', '2390', '2400', '2440', '2460', '2470',
+  '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690', '2710']);
 Object.keys(META).forEach(id => { META[id].tier = EXPERT.has(id) ? 4 : META[id].lvl; });
 const IMG_DIRS = ['', '1-basic', '2-intermediate', '3-advanced', '4-expert'];
 const imgDir = id => IMG_DIRS[META[id].tier];
@@ -2740,7 +2932,11 @@ async function toggleMicTest() {
 }
 
 /* ---------------- Call-out composition ---------------- */
+// Every "You'll hear" switch off = no call-outs at all, transitions and sides included (they stay on screen).
+const calloutsOff = () => !(S.sanskrit || S.english || S.guidance || S.count || S.next);
 function poseCallouts(p) {
+  // Only the breathing cue is left, if it is set to spoken words.
+  if (calloutsOff()) return p.movement && S.cueStyle === 'words' ? [BREATH_WORDS[p.movement][0]] : [];
   // A movement lasts half a breath (~2.5 s): say only what fits. The count and breath
   // ("Ekam, inhale") when counting is on, otherwise one short name. Guidance stays on screen.
   if (p.movement) {
@@ -3544,16 +3740,24 @@ const SKEL = [[1,2],[1,3],[3,5],[2,4],[4,6],[1,7],[2,8],[7,8],[7,9],[9,11],[8,10
 const JOINTS = { knee: [9, 10], hip: [7, 8], elbow: [3, 4], shoulder: [1, 2], ankle: [11, 12], wrist: [5, 6] };
 const JOINT_WORDS = [[/knee|shin/, 'knee'], [/hip|pelvis|sit bone|seat/, 'hip'], [/arm|elbow|hand|palm|finger/, 'elbow'], [/shoulder|chest|spine|back|torso|neck/, 'shoulder'], [/foot|feet|heel|toe|leg|ankle/, 'ankle']];
 
+// Search by pose name, category or level ("hips", "warrior", "expert twists"): every word has to match.
+function poseMatches(id, q) {
+  const c = CATALOG[id], m = META[id];
+  const text = `${c.sanskrit} ${c.english} ${LVL_NAME[m.tier]} ${m.cats.map(k => `${k} ${(CATS.find(x => x[0] === k) || [])[1] || ''}`).join(' ')}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => text.includes(w));
+}
+let labQ = '';   // while searching, every category is searched
 function labItems() {
   return Object.values(CATALOG).sort((a, b) => a.id.localeCompare(b.id)).filter(c => {
     const m = META[c.id];
-    return m && m.cats.includes(LAB.cat) && (!LAB.lvl || m.tier === LAB.lvl);
+    return m && (labQ ? poseMatches(c.id, labQ) : m.cats.includes(LAB.cat)) && (!LAB.lvl || m.tier === LAB.lvl);
   });
 }
 function openLab() {
   $('labCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === LAB.cat ? 'on' : ''}">${l}</button>`).join('');
   [...$('labLvl').children].forEach(b => b.classList.toggle('on', +b.dataset.val === LAB.lvl));
   $('labVoice').checked = LAB.voice; $('labCamOn').checked = LAB.camera;
+  labQ = $('labSearch').value = '';
   renderLab(); labTab(LAB.tab || 'practise'); show('lab');
   const on = $('labCats').querySelector('.on'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* old browsers */ }
   loadLandmarks();
@@ -3565,7 +3769,8 @@ function renderLab() {
     return `<li class="lab-item${off.has(c.id) ? ' off' : ''}" data-id="${c.id}">${imgTag(c)}
       <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}${m.sided ? ' · both sides' : ''}<span class="lvl lvl${m.tier}">${LVL_NAME[m.tier]}</span></div></div>
       <input type="checkbox" aria-label="Include ${esc(c.english)}"${off.has(c.id) ? '' : ' checked'}></li>`;
-  }).join('') : '<div class="picker-empty">No poses in this category at this level.</div>';
+  }).join('') : `<div class="picker-empty">${labQ ? 'No poses match your search at this level.' : 'No poses in this category at this level.'}</div>`;
+  [...$('labCats').children].forEach(b => b.classList.toggle('on', !labQ && b.dataset.cat === LAB.cat));
   const n = items.filter(c => !off.has(c.id)).length;
   $('labCount').textContent = `${n} of ${items.length} poses selected`;
   $('labBreaths').textContent = LAB.breaths || 'Pose';
@@ -3574,8 +3779,13 @@ function renderLab() {
 }
 $('labOpen').addEventListener('click', openLab);
 $('labBack').addEventListener('click', () => show('setup'));
+$('labSearch').addEventListener('input', () => {
+  labQ = $('labSearch').value.trim();
+  if (LAB.tab === 'challenges') renderChal(); else { renderLab(); $('labBody').scrollTop = 0; }
+});
 $('labCats').addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]'); if (!b) return;
+  labQ = $('labSearch').value = '';
   LAB.cat = b.dataset.cat; labSave();
   [...$('labCats').children].forEach(x => x.classList.toggle('on', x === b));
   try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (err) { /* old browsers */ }
@@ -4033,13 +4243,20 @@ function labSnap() {
   const g = cv.getContext('2d'); g.translate(w, 0); g.scale(-1, 1); g.drawImage(v, 0, 0, w, h);
   try { return cv.toDataURL('image/jpeg', 0.8); } catch (e) { return null; }
 }
+// The screen flashes like a camera (after the photo is taken, so the light isn't in it), then shows the photo for a moment.
+let snapT;
+function snapCue(photo) {
+  const f = $('snapFlash'); clearTimeout(snapT);
+  f.hidden = true; $('snapShot').src = photo; void f.offsetWidth; f.hidden = false;   // restarts the animation
+  snapT = setTimeout(() => { f.hidden = true; $('snapShot').removeAttribute('src'); }, 3000);
+}
 function labNailed(score) {
   const c = lab.cur, word = NAIL_WORDS[Math.floor(Math.random() * NAIL_WORDS.length)];
   CHAL.nailed[c.id + (c.side || '')] = score;
   const sides = META[c.id].sided ? ['R', 'L'] : [''];
   const all = sides.every(s => CHAL.nailed[c.id + s]);
   const photo = CHAL.snap !== false ? labSnap() : null;   // the moment itself, as the user sees it (mirrored)
-  if (photo) CHAL.photos = Object.assign(CHAL.photos || {}, { [c.id]: photo });   // the latest side's photo
+  if (photo) { snapCue(photo); CHAL.photos = Object.assign(CHAL.photos || {}, { [c.id]: photo }); }   // the latest side's photo
   if (all) {   // crown it: into Achievements, with the weaker side's score
     CHAL.list = CHAL.list.filter(x => x.id !== c.id);
     const ph = CHAL.photos && CHAL.photos[c.id];
@@ -4169,7 +4386,7 @@ function labTab(tab) {
   $('chalBody').hidden = !ch;
   $('labIntro').textContent = ch ? `Set poses to work toward and practise them with the camera. Hold one at ${NAILED_AT}% or better (at most 1% off) and it’s nailed: it gets its crown.`
     : 'Work on one pose at a time: see it, hear how to do it, then get feedback until you hold it well.';
-  if (ch) renderChal();
+  if (ch) renderChal(); else renderLab();
 }
 $('labTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) labTab(b.dataset.val); });
 
@@ -4178,17 +4395,22 @@ function renderChal(newId) {
   $('chalCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === CHAL.cat ? 'on' : ''}">${l}</button>`).join('');
   const inList = new Set(CHAL.list.map(x => x.id)), inDone = new Set(CHAL.done.map(x => x.id));
   // The picker: every pose in the chosen category, easiest first.
-  const pick = CHAL.cat ? Object.values(CATALOG).filter(c => META[c.id] && META[c.id].cats.includes(CHAL.cat))
+  const pq = $('chalSearch').value.trim();
+  const pick = pq || CHAL.cat ? Object.values(CATALOG).filter(c => META[c.id] && (pq ? poseMatches(c.id, pq) : META[c.id].cats.includes(CHAL.cat)))
     .sort((a, b) => META[a.id].tier - META[b.id].tier || a.id.localeCompare(b.id)) : [];
-  $('chalPick').hidden = !CHAL.cat; $('chalPickHint').hidden = !!CHAL.cat;
+  if (pq) [...$('chalCats').children].forEach(b => b.classList.remove('on'));
+  $('chalPick').hidden = !pick.length; $('chalPickHint').hidden = !!pick.length;
+  $('chalPickHint').textContent = pq ? 'No poses match your search.' : 'Search or choose a category above to see poses.';
   $('chalPick').innerHTML = pick.map(c => {
     const st = inDone.has(c.id) ? '👑' : inList.has(c.id) ? '✓ Added' : '+ Add';
     return `<li class="lab-item" data-id="${c.id}">${imgTag(c)}<div class="names"><div class="sk">${esc(c.sanskrit)}</div>
       <div class="en">${esc(c.english)}<span class="lvl lvl${META[c.id].tier}">${LVL_NAME[META[c.id].tier]}</span></div></div>
       <span class="pick-add${st === '+ Add' ? '' : ' added'}">${st}</span></li>`;
   }).join('');
-  $('chalN').textContent = CHAL.list.length ? `· ${CHAL.list.length}` : '';
-  $('chalList').innerHTML = CHAL.list.length ? CHAL.list.map(x => {
+  const hit = x => !labQ || poseMatches(x.id, labQ), none = '<div class="chal-empty">Nothing here matches your search.</div>';
+  const todo = CHAL.list.filter(hit), nailed = CHAL.done.filter(hit);
+  $('chalN').textContent = CHAL.list.length ? `· ${labQ ? `${todo.length} of ` : ''}${CHAL.list.length}` : '';
+  $('chalList').innerHTML = CHAL.list.length ? todo.map(x => {
     const c = CATALOG[x.id], b = chalBest(x.id);
     const secs = NAIL_SECS[META[x.id].tier] || 5, side = s => CHAL.nailed[x.id + s] ? '👑' : (b[s] || '–');
     const meta = b.R != null ? `Right ${side('R')} · left ${side('L')} · hold ${NAILED_AT}% for ${secs} s on each side`
@@ -4198,24 +4420,27 @@ function renderChal(newId) {
       <div class="meta">${meta}</div>
       <div class="chal-btns"><button type="button" class="small-btn crown-btn" data-act="practise">▶ Practise with the camera</button>
       <button type="button" class="x" data-act="remove" aria-label="Remove ${esc(c.english)}">✕</button></div></div></li>`;
-  }).join('') : '<div class="chal-empty">No challenges yet. Tap “Add new challenges” and pick the poses you want to master.</div>';
-  $('chalDoneN').textContent = CHAL.done.length ? `· ${CHAL.done.length}` : '';
-  $('chalDone').innerHTML = CHAL.done.length ? CHAL.done.map(x => {
+  }).join('') || none : '<div class="chal-empty">No challenges yet. Tap “Add new challenges” and pick the poses you want to master.</div>';
+  $('chalDoneN').textContent = CHAL.done.length ? `· ${labQ ? `${nailed.length} of ` : ''}${CHAL.done.length}` : '';
+  $('chalDone').innerHTML = CHAL.done.length ? nailed.map(x => {
     const c = CATALOG[x.id];
     return `<li class="lab-item chal-item chal-done${x.id === newId ? ' new' : ''}" data-id="${x.id}"><span class="crown">👑</span>${x.photo ? `<img class="chal-photo" src="${x.photo}" alt="My photo">` : imgTag(c)}
       <div class="names"><div class="sk">${esc(c.sanskrit)}</div><div class="en">${esc(c.english)}</div>
       <div class="meta">Nailed ${fmtDay(x.at)}${x.score ? ` · alignment ${x.score}` : ''}</div>
       <div class="chal-btns"><button type="button" class="small-btn" data-act="share">↗ Share</button>
+      ${x.photo ? '<button type="button" class="small-btn" data-act="save">↓ Save photo</button>' : ''}
       <button type="button" class="x" data-act="undo" aria-label="Move ${esc(c.english)} back to challenges">↩</button></div></div></li>`;
-  }).join('') : '<div class="chal-empty">Nail a challenge and it lands here with its crown.</div>';
+  }).join('') || none : '<div class="chal-empty">Nail a challenge and it lands here with its crown.</div>';
 }
 // Add new challenges opens a full-screen window; closing it (←, Done or Back) returns to My challenges.
-$('chalAddBtn').addEventListener('click', () => { renderChal(); $('chalAddDlg').showModal(); $('chalPick').scrollTop = 0; });
+$('chalSearch').addEventListener('input', () => { renderChal(); $('chalPick').scrollTop = 0; });
+$('chalAddBtn').addEventListener('click', () => { $('chalSearch').value = ''; renderChal(); $('chalAddDlg').showModal(); $('chalPick').scrollTop = 0; });
 ['chalAddClose', 'chalAddDone'].forEach(id => $(id).addEventListener('click', () => $('chalAddDlg').close()));
 $('chalAddDlg').addEventListener('close', () => renderChal());
 $('chalCats').addEventListener('click', e => {
   const b = e.target.closest('button[data-cat]'); if (!b) return;
-  CHAL.cat = CHAL.cat === b.dataset.cat ? '' : b.dataset.cat; chalSave(); renderChal();   // tap again to close
+  const searching = !!$('chalSearch').value; $('chalSearch').value = '';
+  CHAL.cat = CHAL.cat === b.dataset.cat && !searching ? '' : b.dataset.cat; chalSave(); renderChal();   // tap again to close
   if (CHAL.cat) { $('chalPick').scrollTop = 0; try { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (err) { /* old browsers */ } }
 });
 $('chalPick').addEventListener('click', e => {
@@ -4236,7 +4461,10 @@ $('chalDone').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const id = b.closest('.lab-item').dataset.id;
   if (b.dataset.act === 'share') { openShare(id); return; }
+  if (b.dataset.act === 'save') { savePhoto(id); return; }
   const x = CHAL.done.find(d => d.id === id);
+  const lost = ['the crown', x && x.score ? `the score (${x.score})` : '', x && x.photo ? 'your photo' : ''].filter(Boolean);
+  if (!confirm(`Remove “${CATALOG[id].english}” from your achievements?\n\nThis deletes ${lost.join(', ').replace(/, ([^,]*)$/, ' and $1')}, and can’t be undone. The pose goes back to your challenges.`)) return;
   CHAL.done = CHAL.done.filter(d => d.id !== id); CHAL.list.unshift({ id, at: x ? x.at : Date.now() });
   ['', 'R', 'L'].forEach(s => delete CHAL.nailed[id + s]);   // to be nailed again
   chalSave(); renderChal(); toast('Back in your challenges');
@@ -4257,6 +4485,15 @@ function wrapLines(ctx, text, maxW) {
   if (line) out.push(line);
   return out;
 }
+// The app's signature on every shared card and photo: the name with a thin line on each side.
+function drawSignature(g, x, y, col, line) {
+  g.save(); g.textAlign = 'center'; g.fillStyle = col; g.font = '46px Georgia, serif';
+  g.fillText('YogaCues', x, y);
+  const w = g.measureText('YogaCues').width / 2 + 26;
+  g.strokeStyle = line; g.lineWidth = 2; g.beginPath();
+  g.moveTo(x - w - 90, y - 15); g.lineTo(x - w, y - 15); g.moveTo(x + w, y - 15); g.lineTo(x + w + 90, y - 15); g.stroke();
+  g.restore();
+}
 function drawShareCard() {
   const x = CHAL.done.find(d => d.id === shareId); if (!x) return;
   const c = CATALOG[shareId], m = META[shareId], cv = $('shareCard'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -4266,12 +4503,12 @@ function drawShareCard() {
   g.beginPath(); g.roundRect ? g.roundRect(60, 60, W - 120, H - 120, 40) : g.rect(60, 60, W - 120, H - 120); g.fill(); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#2b2622';
   g.font = '110px serif'; g.fillText('👑', W / 2, 215);
-  g.fillStyle = '#9a5b3c'; g.font = 'italic 44px Georgia, serif'; g.fillText('Challenge nailed', W / 2, 290);
+  g.fillStyle = '#9a5b3c'; g.font = 'italic 44px Georgia, serif'; g.fillText(`Challenge nailed · ${fmtDay(x.at)}`, W / 2, 290);
   if (shareImg) {   // the pose picture, fitted into a box
-    const bw = 620, bh = 560, s = Math.min(bw / shareImg.width, bh / shareImg.height), iw = shareImg.width * s, ih = shareImg.height * s;
+    const bw = 620, bh = 470, s = Math.min(bw / shareImg.width, bh / shareImg.height), iw = shareImg.width * s, ih = shareImg.height * s;
     g.drawImage(shareImg, (W - iw) / 2, 320 + (bh - ih) / 2, iw, ih);
   }
-  let y = 960;
+  let y = 865;
   g.fillStyle = '#2b2622'; g.font = '58px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 58;
   g.fillStyle = '#6f665c'; g.font = '38px system-ui, sans-serif'; g.fillText(c.english, W / 2, y); y += 50;
   g.font = '30px system-ui, sans-serif'; g.fillText([LVL_NAME[m.tier], ...catNames(shareId).slice(0, 2)].join(' · '), W / 2, y); y += 56;
@@ -4280,7 +4517,7 @@ function drawShareCard() {
     g.fillStyle = '#2b2622'; g.font = 'italic 36px Georgia, serif';
     wrapLines(g, `“${note}”`, W - 260).slice(0, 3).forEach(l => { g.fillText(l, W / 2, y); y += 46; });
   }
-  g.fillStyle = '#9b9187'; g.font = '28px system-ui, sans-serif'; g.fillText(`${fmtDay(x.at)} · YogaCues`, W / 2, H - 100);
+  drawSignature(g, W / 2, H - 92, '#9a5b3c', '#d9c4b0');
   drawPhotoCard(x, c, m, note, withScore);
 }
 // The second card: my photo from the moment I nailed it, with the pose picture in a small box.
@@ -4303,14 +4540,35 @@ function drawPhotoCard(x, c, m, note, withScore) {
     g.drawImage(shareImg, bx + (bs - iw) / 2, by + (bs - ih) / 2, iw, ih); }
   g.textAlign = 'left'; g.font = '96px serif'; g.fillText('👑', 70, 160);
   g.fillStyle = '#fff'; g.font = 'italic 42px Georgia, serif'; g.fillText('Challenge nailed', 76, 225);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '30px system-ui, sans-serif'; g.fillText(fmtDay(x.at), 76, 272);
   g.textAlign = 'center';
   const lines = note ? wrapLines((g.font = 'italic 36px Georgia, serif', g), `“${note}”`, W - 200).slice(0, 3) : [];
-  let y = H - 120 - lines.length * 46 - (withScore ? 54 : 0) - 100;
+  let y = H - 140 - lines.length * 46 - (withScore ? 54 : 0) - 100;
   g.fillStyle = '#fff'; g.font = '62px Georgia, serif'; g.fillText(c.sanskrit, W / 2, y); y += 54;
   g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '36px system-ui, sans-serif'; g.fillText(`${c.english} · ${LVL_NAME[m.tier]}`, W / 2, y); y += 54;
   if (withScore) { g.fillStyle = '#f0c98a'; g.font = '600 40px system-ui, sans-serif'; g.fillText(`Alignment ${x.score} / 100`, W / 2, y); y += 54; }
   g.fillStyle = '#fff'; g.font = 'italic 36px Georgia, serif'; lines.forEach(l => { g.fillText(l, W / 2, y); y += 46; });
-  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '28px system-ui, sans-serif'; g.fillText(`${fmtDay(x.at)} · YogaCues`, W / 2, H - 70);
+  drawSignature(g, W / 2, H - 62, '#fff', 'rgba(255,255,255,.55)');
+}
+// Save photo: my whole photo with the app's signature. iPhone: the share menu, whose Save Image puts it in Photos
+// (a website can't write there itself). Android and computers: straight to Downloads.
+async function savePhoto(id) {
+  const x = CHAL.done.find(d => d.id === id); if (!x || !x.photo) return;
+  try {
+    const im = await loadImg(x.photo), cv = document.createElement('canvas'), W = 1080, H = Math.round(W * im.height / im.width), g = cv.getContext('2d');
+    cv.width = W; cv.height = H; g.drawImage(im, 0, 0, W, H);
+    const fade = g.createLinearGradient(0, H - 220, 0, H); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, 'rgba(0,0,0,.6)');
+    g.fillStyle = fade; g.fillRect(0, H - 220, W, 220);
+    drawSignature(g, W / 2, H - 48, '#fff', 'rgba(255,255,255,.55)');
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)), d = new Date(x.at), two = n => String(n).padStart(2, '0');
+    const name = `YogaCues-${CATALOG[id].english.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '')}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.jpg`;
+    const file = new File([blob], name, { type: 'image/jpeg' });
+    const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (apple && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Photo saved in Downloads');
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not save the photo'); }
 }
 // Which card is showing (swipe between them).
 const shareCardNow = () => (!$('sharePhoto').hidden && Math.round($('shareCards').scrollLeft / $('shareCards').clientWidth) === 1) ? 'sharePhoto' : 'shareCard';
@@ -4349,6 +4607,181 @@ $('shareGo').addEventListener('click', async () => {
     $('shareDlg').close();
   } catch (e) { if (e.name !== 'AbortError') toast('Could not share'); }
 });
+
+/* ---------------- Full-screen practice ----------------
+   Zooms each picture to the body, so the figure (not the paper around it) fills the phone. */
+(() => {
+  const P = $('practice'), img = $('curImg'), cache = {};
+
+  // The body's box inside the picture (0..1): the dark ink, without the thin floor line, joined with the pose points.
+  function bodyBox(im, id) {
+    if (cache[im.src]) return cache[im.src];
+    const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N).data, lum = i => (d[i] + d[i + 1] + d[i + 2]) / 3;
+    let bg = [0, 0, 0]; const spots = [[8, 8], [N - 9, 8], [8, N - 9], [N - 9, N - 9]];
+    spots.forEach(([x, y]) => { const i = (y * N + x) * 4; bg = bg.map((v, k) => v + d[i + k] / 4); });
+    const base = (bg[0] + bg[1] + bg[2]) / 3, col = new Int32Array(N), row = new Int32Array(N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (base - lum((y * N + x) * 4) > 75) { col[x]++; row[y]++; }
+    const first = (a, n) => a.findIndex(v => v >= n), last = (a, n) => a.length - 1 - [...a].reverse().findIndex(v => v >= n);
+    let b = [first(col, 3) / N, first(row, 2) / N, (last(col, 3) + 1) / N, (last(row, 2) + 1) / N];
+    const pts = typeof refPts === 'function' && LANDMARKS ? refPts(id) : null;
+    if (pts) pts.forEach(q => { if (q && q[2] >= .3) b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; });
+    b = b.map(v => Math.min(1, Math.max(0, v)));
+    return (cache[im.src] = { b, bg: `rgb(${bg.map(Math.round)})` });
+  }
+
+  function placeBadge() {
+    const n = P.querySelector('.pose-names'), nb = n.offsetTop + n.offsetHeight;
+    P.style.setProperty('--badge-top', nb + 8 + 'px');
+    P.style.setProperty('--score-top', nb + 8 + ($('vinyasaBadge').hidden ? 0 : $('vinyasaBadge').offsetHeight + 8) + 'px');
+    return nb;
+  }
+  function fit() {
+    const on = state.running, stage = P.querySelector('.stage'), skel = $('posSkel');
+    const cam = on && pos.on, camBig = cam && !stage.classList.contains('refbig');
+    P.classList.toggle('full', on); P.classList.toggle('cam', cam); P.classList.toggle('cambig', camBig);
+    // Camera big: the picture is the small corner window, which the app crops to the body by itself.
+    if (!on || camBig) { img.style.cssText = skel.style.cssText = ''; P.style.background = ''; if (on) placeBadge(); return; }
+    const p = POSES[state.idx]; if (!p || !img.complete || !img.naturalWidth) return;
+    const { b, bg } = bodyBox(img, p.id), flip = p.side === 'L';
+    const [x0, y0, x1, y1] = flip ? [1 - b[2], b[1], 1 - b[0], b[3]] : b;
+    const W = P.clientWidth, H = P.clientHeight, side = W > H && H <= 600;
+    // The free area: everything except the lines of text at the top and bottom.
+    const badge = $('vinyasaBadge'), nb = placeBadge();
+    const top = side ? 14 : (badge.hidden ? nb : nb + 8 + badge.offsetHeight) + 12;
+    const bottom = side ? 14 : Math.max(cam ? 164 : 0, 112 + ($('curGuide').hidden ? 0 : $('curGuide').offsetHeight + 10));
+    const mx = side ? W * .275 : 10, aw = W - 2 * mx, ah = H - top - bottom;
+    const bw = Math.max(.3, x1 - x0), bh = Math.max(.3, y1 - y0);
+    const size = Math.min(aw / bw, ah / bh);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    img.style.width = img.style.height = size + 'px';
+    img.style.left = W / 2 - cx * size + 'px';
+    img.style.top = top + ah / 2 - cy * size + 'px';
+    // The stick figure (joints to fix) lies exactly on the picture.
+    if (cam) ['width', 'height', 'left', 'top'].forEach(k => { skel.style[k] = img.style[k]; }); else skel.style.cssText = '';
+    // The paper of the picture melts into the screen, so no square edge shows.
+    P.style.background = bg;
+    const f = g => (Math.min(.22, Math.max(.005, g * .8)) * 100).toFixed(1) + '%';
+    const m = `linear-gradient(90deg,transparent,#000 ${f(b[0])},#000 calc(100% - ${f(1 - b[2])}),transparent),linear-gradient(transparent,#000 ${f(b[1])},#000 calc(100% - ${f(1 - b[3])}),transparent)`;
+    img.style.webkitMaskImage = img.style.maskImage = m;
+    img.style.webkitMaskComposite = 'source-in'; img.style.maskComposite = 'intersect';
+  }
+  window.fullFit = fit; window.fullBox = bodyBox;
+  img.addEventListener('load', fit);
+  addEventListener('resize', fit);
+
+  let hideT, quietT;
+  function controls(show) {
+    P.classList.toggle('ctrls', show); clearTimeout(hideT);
+    if (show) hideT = setTimeout(() => { if (!state.paused && !state.waiting) controls(false); }, 3500);
+  }
+  // Tap the small window to swap it with the big one (the app's own swap); tap anywhere else for the buttons.
+  P.querySelector('.stage').addEventListener('click', e => {
+    if (!P.classList.contains('full')) return;
+    if (pos.on) {
+      const r = (P.classList.contains('cambig') ? $('posSkel') : $('labCam')).getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+      e.stopImmediatePropagation();
+    }
+    controls(!P.classList.contains('ctrls') || state.paused);
+  }, true);
+  // Picture big <-> camera big: lay the screen out again when the app switches.
+  const layout = window.posLayout;
+  window.posLayout = p => { layout(p); const big = !P.querySelector('.stage').classList.contains('refbig'); if (big !== P.classList.contains('cambig')) fit(); };
+  $('pauseBtn').addEventListener('click', () => { P.classList.toggle('paused', state.paused); controls(true); });
+  ['prevBtn', 'nextBtn'].forEach(id => $(id).addEventListener('click', () => controls(true)));
+
+  const enter = window.enterPose;
+  window.enterPose = i => {
+    enter(i); fit();
+    P.classList.remove('quiet'); clearTimeout(quietT);
+    quietT = setTimeout(() => P.classList.add('quiet'), 9000);   // the guidance has been read: leave the picture alone
+  };
+  // Manual mode: when the breaths are done, the buttons come back so "next" is there.
+  const half = window.completeHalf;
+  window.completeHalf = c => { half(c); if (state.running && state.waiting) controls(true); };
+
+  const start = window.startPractice;
+  $('startBtn').removeEventListener('click', start);
+  $('startBtn').addEventListener('click', () => {
+    if (document.documentElement.requestFullscreen && matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen().catch(() => {});   // hides the browser bars (Android)
+    P.classList.remove('paused'); start(); controls(true);
+    if (!LANDMARKS) loadLandmarks().then(() => { Object.keys(cache).forEach(k => delete cache[k]); fit(); });
+  });
+  const stop = window.stopPractice;
+  window.stopPractice = () => { stop(); fit(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+})();
+
+/* ---------------- Full-screen Pose Lab ----------------
+   Learning: the picture fills the screen. Adjusting and holding: you fill it. */
+(() => {
+  const P = $('labRun'), img = $('labImg'), skel = $('labSkel'), stage = $('labStage');
+  P.classList.add('full');
+  function fit() {
+    if (!P.classList.contains('active')) return;
+    const camBig = stage.classList.contains('live') && !stage.classList.contains('learn');
+    P.classList.toggle('cambig', camBig);
+    if (!lab.item || !img.complete || !img.naturalWidth) return;
+    const { b, bg } = fullBox(img, lab.item.id), W = P.clientWidth, H = P.clientHeight, side = W > H && H <= 600;
+    const names = P.querySelector('.lab-names'), nb = names.offsetTop + names.offsetHeight;
+    P.style.setProperty('--score-top', nb + 8 + 'px');
+    let w, h, top, mx;   // the free area for the body
+    if (camBig) { w = $('labFig').clientWidth; h = $('labFig').clientHeight; top = 0; mx = 7; h -= 14; top = 7; }
+    else {
+      w = W; mx = side ? W * .275 : 10; top = side ? 14 : nb + 12;
+      const t = $('labText');
+      h = H - top - (side ? 14 : Math.max(stage.classList.contains('live') ? 164 : 0, 134 + t.offsetHeight));
+    }
+    const size = Math.min((w - 2 * mx) / Math.max(.3, b[2] - b[0]), h / Math.max(.3, b[3] - b[1]));
+    // The left side mirrors the whole layer around its middle, so the body is always centred here.
+    for (const el of [img, skel]) {
+      el.style.width = el.style.height = size + 'px';
+      el.style.left = w / 2 - (b[0] + b[2]) / 2 * size + 'px';
+      el.style.top = top + h / 2 - (b[1] + b[3]) / 2 * size + 'px';
+    }
+    P.style.background = camBig ? '' : bg; $('labFig').style.background = camBig ? bg : '';
+    const f = g => (Math.min(.22, Math.max(.005, g * .8)) * 100).toFixed(1) + '%';
+    img.style.webkitMaskImage = img.style.maskImage = camBig ? 'none'
+      : `linear-gradient(90deg,transparent,#000 ${f(b[0])},#000 calc(100% - ${f(1 - b[2])}),transparent),linear-gradient(transparent,#000 ${f(b[1])},#000 calc(100% - ${f(1 - b[3])}),transparent)`;
+    img.style.webkitMaskComposite = 'source-in'; img.style.maskComposite = 'intersect';
+  }
+  window.labFit = fit;
+  img.addEventListener('load', fit); addEventListener('resize', fit);
+
+  let hideT;
+  function controls(on) {
+    P.classList.toggle('ctrls', on); clearTimeout(hideT);
+    if (on) hideT = setTimeout(() => { if (!lab.paused) controls(false); }, 3500);
+  }
+  // What the look depends on: the step, paused, and how good the match is.
+  function sync() {
+    P.dataset.phase = lab.phase; P.classList.toggle('paused', !!lab.paused);
+    P.dataset.grade = lab.mode === 'live' ? (/good|mid|bad/.exec($('labScore').className) || [''])[0] : '';
+  }
+  const wrap = (name, after) => { const f = window[name]; window[name] = (...a) => { const r = f(...a); after(); return r; }; };
+  wrap('labTick', sync);
+  wrap('labLearn', () => { sync(); fit(); controls(true); });
+  wrap('labCamera', () => { sync(); fit(); controls(false); });
+  wrap('labHold', sync); wrap('labWell', sync);
+  const exitFs = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  wrap('labEnd', exitFs); wrap('labStop', exitFs);
+  const start = window.startLab;
+  window.startLab = ids => {
+    if (document.documentElement.requestFullscreen && matchMedia('(pointer: coarse)').matches) document.documentElement.requestFullscreen().catch(() => {});
+    P.classList.remove('cambig', 'ctrls'); P.dataset.phase = 'starting';
+    const r = start(ids); fit(); return r;
+  };
+  $('labMain').addEventListener('click', () => { sync(); if (lab.phase !== 'adjust' || lab.t > .3 || lab.paused) controls(true); });
+  // Tap the ring = "I'm ready". Tap the small window = swap: you big (ready), or back to the picture. Anywhere else = the buttons.
+  P.querySelector('.breath-ring').addEventListener('click', () => { if (lab.phase === 'learn') $('labMain').click(); });
+  stage.addEventListener('click', e => {
+    if (lab.phase === 'starting') return;
+    if (e.target.closest('#labCam') && lab.phase === 'learn') return $('labMain').click();
+    if (e.target.closest('#labFig') && P.classList.contains('cambig')) return $('labPrev').click();
+    controls(!P.classList.contains('ctrls') || lab.paused);
+  });
+})();
 
 bindSetup();
 showImport();
