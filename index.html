@@ -430,8 +430,9 @@
   #practice.full .topbar { position: absolute; inset: 0 0 auto 0; z-index: 5; pointer-events: none; }
   #practice.full .progress { position: absolute; inset: 0 0 auto 0; height: calc(4px + var(--st)); border-radius: 0; background: rgba(43,39,35,.08); }
   #practice.full .pose-count { position: absolute; right: 16px; top: calc(20px + var(--st)); font-size: 12px; }
-  #practice.full #exitBtn { position: absolute; right: 12px; top: calc(44px + var(--st)); width: 44px; height: 44px; border-radius: 50%; pointer-events: auto; }
-  #practice.full .pose-names { left: 16px; top: calc(14px + var(--st)); bottom: auto; max-width: calc(100% - 96px); padding: 0; background: none; z-index: 3; }
+  /* The X: always visible, always top-left, in every practice and in Pose Lab */
+  #practice.full #exitBtn, #labRun.full #labExit { position: absolute; left: 12px; top: calc(14px + var(--st)); width: 44px; height: 44px; border-radius: 50%; pointer-events: auto; }
+  #practice.full .pose-names { left: 66px; top: calc(14px + var(--st)); bottom: auto; max-width: calc(100% - 142px); padding: 0; background: none; z-index: 3; }
   #practice.full .pose-names .sk { font-size: 25px; line-height: 1.15; }
   #practice.full .pose-names .en { font-size: 14px; }
   #practice.full .vinyasa-badge { left: 16px; top: var(--badge-top, 80px); max-width: calc(100% - 84px); z-index: 3; font-size: 13px; padding: 5px 12px; border-radius: 14px; }
@@ -460,14 +461,14 @@
   #practice.full #prevBtn::before { content: "‹"; font-size: 38px; } #practice.full #nextBtn::before { content: "›"; font-size: 38px; }
   #practice.full #pauseBtn::before { content: ""; display: inline-block; width: 22px; height: 26px; border: solid #fff; border-width: 0 7px; box-sizing: border-box; }
   #practice.full.paused #pauseBtn::before { width: 0; height: 0; border: solid transparent; border-width: 14px 0 14px 24px; border-left-color: #fff; margin-left: 6px; }
-  #practice.full .controls, #practice.full #exitBtn { transition: opacity .25s; }
-  #practice.full:not(.ctrls) .controls, #practice.full:not(.ctrls) #exitBtn { opacity: 0; }
-  #practice.full:not(.ctrls) .controls button, #practice.full:not(.ctrls) #exitBtn { pointer-events: none; }
+  #practice.full .controls { transition: opacity .25s; }
+  #practice.full:not(.ctrls) .controls { opacity: 0; }
+  #practice.full:not(.ctrls) .controls button { pointer-events: none; }
   #practice.full.quiet:not(.ctrls) .guidance { opacity: 0; }
 
   /* Phone turned sideways: the texts move to the corners and the pose gets the full height */
   @media (orientation: landscape) and (max-height: 600px) {
-    #practice.full .pose-names { max-width: 24vw; }
+    #practice.full .pose-names { max-width: 21vw; }
     #practice.full .pose-names .sk { font-size: 21px; }
     #practice.full .vinyasa-badge { max-width: 24vw; }
     #practice.full .guidance { display: none; }
@@ -477,7 +478,6 @@
   /* ---------- "My position": the camera ---------- */
   #practice.full .stage.live { background: transparent; }
   #practice.full.cam .stage.live.refbig img#curImg, #practice.full.cam .stage.live.refbig #posSkel { inset: auto; }
-  #practice.full.cam #exitBtn { right: auto; left: 12px; top: var(--score-top, 84px); }
   #practice.full.cam .phase small { display: block; font-size: 12px; }
   /* The match score. Getting into the pose: in the ring's place, since no breaths are counted yet. */
   #practice.full.cam .lab-score-live { inset: auto; left: 14px; bottom: calc(14px + var(--sb)); top: auto; right: auto; transform: none; width: 84px; height: 84px; min-width: 0; margin: 0;
@@ -501,10 +501,8 @@
   #practice.full.cambig .progress { background: rgba(255,255,255,.28); }
   #practice.full.cambig .breath-ring { background: rgba(251,248,241,.93); border-radius: 50%; }
   #practice.full.cambig .next img { background: #f6f2e9; }
-  #practice.full.cambig .stage img#curImg, #practice.full.cambig .stage #posSkel { inset: calc(46px + var(--st)) 14px auto auto; width: 116px; height: 116px; box-sizing: border-box; }
-  #practice.full.cambig .pose-names { max-width: calc(100% - 96px); }
+  #practice.full.cambig .stage img#curImg, #practice.full.cambig .stage #posSkel { inset: var(--badge-top, 72px) 14px auto auto; width: 116px; height: 116px; box-sizing: border-box; }
   #practice.full.cambig .lab-score-live { top: var(--score-top, 84px); bottom: auto; left: 16px; width: 62px; height: 62px; padding-top: 13px; font-size: 24px; background: rgba(30,27,24,.72); }
-  #practice.full.cambig #exitBtn { top: calc(var(--score-top, 84px) + 72px); }
   #practice.full.cambig .vinyasa-badge { max-width: calc(100% - 160px); }
   #practice.full.cambig .breath-ring .count b { color: var(--ink); }
   #practice.full.cam .guidance { transition: none; }
@@ -517,8 +515,7 @@
   #labRun.full .topbar { position: absolute; inset: 0 0 auto 0; z-index: 7; pointer-events: none; }
   #labRun.full .progress { position: absolute; inset: 0 0 auto 0; height: calc(4px + var(--st)); border-radius: 0; background: rgba(43,39,35,.08); }
   #labRun.full .pose-count { position: absolute; right: 16px; top: calc(20px + var(--st)); font-size: 12px; }
-  #labRun.full #labExit { position: absolute; left: 12px; top: var(--score-top, 84px); width: 44px; height: 44px; border-radius: 50%; pointer-events: auto; }
-  #labRun.full .lab-names { left: 16px; right: 80px; top: calc(14px + var(--st)); bottom: auto; padding: 0; background: none; z-index: 5; pointer-events: none; }
+  #labRun.full .lab-names { left: 66px; right: 80px; top: calc(14px + var(--st)); bottom: auto; padding: 0; background: none; z-index: 5; pointer-events: none; }
   #labRun.full .lab-names .sk { font-size: 25px; line-height: 1.15; }
   #labRun.full .lab-names .en { font-size: 14px; }
 
@@ -553,12 +550,11 @@
   #labRun.full.cambig .progress { background: rgba(255,255,255,.28); }
   #labRun.full.cambig .lab-text { font-size: 18px; }
   #labRun.full.cambig .lab-text.fix { color: #ffd9c4; font-size: 26px; }
-  #labRun.full.cambig .lab-stage .fig { inset: calc(46px + var(--st)) 14px auto auto; width: 134px; height: 134px; aspect-ratio: auto; border-radius: 14px; cursor: pointer; }
+  #labRun.full.cambig .lab-stage .fig { inset: var(--score-top, 72px) 14px auto auto; width: 134px; height: 134px; aspect-ratio: auto; border-radius: 14px; cursor: pointer; }
   /* One match number, not two: big in the ring while you adjust, small at the top while the ring counts breaths */
   #labRun.full .lab-score-live { top: var(--score-top, 84px); left: 16px; width: 66px; height: 66px; min-width: 0; box-sizing: border-box; padding: 14px 0 0; border-radius: 50%; font-size: 25px; pointer-events: none; }
   #labRun.full .lab-score-live small { font-size: 9px; }
   #labRun.full[data-phase="adjust"] .lab-score-live { display: none !important; }
-  #labRun.full.cambig #labExit { top: calc(var(--score-top, 84px) + 76px); }
   #labRun.full[data-phase="adjust"][data-grade="good"] .breath-ring b { color: #7ee08a; } #labRun.full[data-phase="adjust"][data-grade="good"] #labArc { stroke: #7ee08a !important; }
   #labRun.full[data-phase="adjust"][data-grade="mid"] .breath-ring b { color: #ffd27a; } #labRun.full[data-phase="adjust"][data-grade="mid"] #labArc { stroke: #ffd27a !important; }
   #labRun.full[data-phase="adjust"][data-grade="bad"] .breath-ring b { color: #ff9a84; } #labRun.full[data-phase="adjust"][data-grade="bad"] #labArc { stroke: #ff8a70 !important; }
@@ -572,16 +568,14 @@
   #labRun.full .controls button { flex: none; width: 82px; height: 82px; padding: 0; border: 0; border-radius: 50%; font-size: 11.5px; line-height: 1.2; background: rgba(43,39,35,.7); color: #fff; pointer-events: auto; }
   #labRun.full .controls button.main { width: 98px; height: 98px; font-size: 13px; background: rgba(43,39,35,.86); }
   #labRun.full .controls button::before { display: block; font: 24px/1.1 system-ui, sans-serif; margin-bottom: 3px; }
-  #labRun.full #labExit { transition: opacity .25s; }
-  #labRun.full:not(.ctrls) .controls, #labRun.full:not(.ctrls) #labExit { opacity: 0; }
-  #labRun.full:not(.ctrls) .controls button, #labRun.full:not(.ctrls) #labExit { pointer-events: none; }
-  #labRun.full[data-phase="starting"] #labExit { opacity: 1; pointer-events: auto; }
+  #labRun.full:not(.ctrls) .controls { opacity: 0; }
+  #labRun.full:not(.ctrls) .controls button { pointer-events: none; }
   #labRun.full #labMain::before { content: "II"; font-weight: 700; } #labRun.full.paused #labMain::before { content: "\25B6\FE0E"; }
   #labRun.full[data-phase="learn"] #labMain::before { content: "\2713"; }
   #labRun.full[data-phase="learn"] #labPrev::before { content: "\21BB"; }
 
   @media (orientation: landscape) and (max-height: 600px) {
-    #labRun.full .lab-names { right: auto; max-width: 24vw; } #labRun.full .lab-names .sk { font-size: 21px; }
+    #labRun.full .lab-names { right: auto; max-width: 21vw; } #labRun.full .lab-names .sk { font-size: 21px; }
     #labRun.full:not(.cambig) .lab-text:not(.fix) { display: none; }
     #labRun.full .lab-panel { right: auto !important; width: 26vw; }
     #labRun.full.cambig .lab-text { right: auto; max-width: 34vw; }
@@ -724,6 +718,8 @@
         </div>
         <div class="row"><div><div class="label">Breath length</div><div class="hint" id="breathSecsHint"></div></div>
           <div class="stepper"><button type="button" data-step="-0.5" aria-label="Shorter breath">−</button><output id="breathSecs"></output><button type="button" data-step="0.5" aria-label="Longer breath">+</button></div></div>
+        <div class="row"><div><div class="label">Time for each move</div><div class="hint">One inhale or exhale: arms up, fold, jump back</div></div>
+          <div class="stepper"><button type="button" data-move="-0.5" aria-label="Faster moves">−</button><output id="moveSecs"></output><button type="button" data-move="0.5" aria-label="Slower moves">+</button></div></div>
       </div>
 
       <div class="group-title">Call-outs</div>
@@ -911,8 +907,8 @@
           <div class="stepper"><button type="button" id="labBrMinus" aria-label="Fewer breaths">−</button><output id="labBreaths"></output><button type="button" id="labBrPlus" aria-label="More breaths">+</button></div></div>
         <div class="row"><div>Use the camera<div class="hint">Place the phone 2–3 m away, sideways to you. Nothing is recorded or sent</div></div>
           <label class="switch"><input type="checkbox" id="labCamOn"><span class="slider"></span></label></div>
-        <div class="row"><div>Spoken corrections</div>
-          <label class="switch"><input type="checkbox" id="labVoice"><span class="slider"></span></label></div>
+        <div class="row"><div>Voice help<div class="hint" id="labTalkHint"></div></div>
+          <div class="segmented" id="labTalk"><button type="button" data-val="0">Off</button><button type="button" data-val="1">Short</button><button type="button" data-val="2">Full</button></div></div>
       </div>
     </div>
     <div class="flow-foot" id="labFoot"><button type="button" class="primary" id="labStart">Start</button></div>
@@ -2261,7 +2257,7 @@ const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i
 const DEFAULTS = {
   sanskrit: true, english: true, guidance: true, count: true, countLang: 'sanskrit', next: true, vary: true,
   cueStyle: 'bowl', cueVol: 0.25, voiceVol: 0.75, voiceGender: 'male', voiceURI: '', rate: 0.9, pitch: 1, imageSet: 'M',
-  breathSecs: 5, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
+  breathSecs: 5, moveSecs: 4, mode: 'auto', source: 'timer', micSens: 0.5, holds: {},
   style: 'vinyasa', seqByStyle: {}, sequence: 'tc', roundsA: 5, roundsB: 3, keepAwake: true, warmup: 'match', warmVary: true, labTol: '5p',
   tcLevel: 'normal', tcMinutes: 30, tcSeed: 1, tcWarm: 'match'
 };
@@ -2334,7 +2330,10 @@ function bindSetup() {
   $('micSens').addEventListener('input', () => { S.micSens = +$('micSens').value; save(); });
   $('micTestBtn').addEventListener('click', toggleMicTest);
   document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
-    S.breathSecs = Math.min(15, Math.max(2, S.breathSecs + +b.dataset.step)); save(); syncSetup();
+    S.breathSecs = Math.min(15, Math.max(2, S.breathSecs + +b.dataset.step)); TC = null; save(); syncSetup();   // TC: refit the class to its length
+  }));
+  document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
+    S.moveSecs = Math.min(10, Math.max(2, S.moveSecs + +b.dataset.move)); TC = null; save(); syncSetup();
   }));
   $('poseList').addEventListener('click', e => {
     const b = e.target.closest('button[data-pose]'); if (!b) return;
@@ -2377,7 +2376,7 @@ function fillSeqSel() {
   $('seqSel').value = S.sequence;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const seqSecs = poses => Math.round(poses.reduce((n, p) => n + halvesFor(p) * halfOf(p), 0));
+const seqSecs = poses => Math.round(poses.reduce((n, p) => n + (p.movement ? halfOf(p, 0) : (p.enter ? halfOf(p, 0) : 0) + p.hold * 2 * halfOf(p, 1)), 0));
 const fmtDur = secs => secs < 90 ? secs + ' s' : Math.round(secs / 60) + ' min';
 
 // "Surya Namaskara A · 51 steps · about 6 min" on the home screen
@@ -2470,6 +2469,7 @@ function syncSetup() {
   $('cueHint').textContent = CUE_HINTS[S.cueStyle];
   $('cueVolRow').hidden = S.cueStyle === 'off' || S.cueStyle === 'words';
   $('breathSecs').textContent = S.breathSecs.toFixed(1) + ' s';
+  $('moveSecs').textContent = S.moveSecs.toFixed(1) + ' s';
   $('labTolHint').textContent = { '15': 'Relaxed: each joint may be 15° off the picture',
     '5p': 'Firm: each joint within 5% (about 9°) of the picture', '1p': 'Exact: within 1% (about 2°). Hard; needs good light and a steady phone' }[S.labTol] || '';
   const follow = S.source === 'pose' ? 'pose' : S.mode === 'manual' ? 'manual' : 'timer';
@@ -2937,7 +2937,7 @@ const calloutsOff = () => !(S.sanskrit || S.english || S.guidance || S.count || 
 function poseCallouts(p) {
   // Only the breathing cue is left, if it is set to spoken words.
   if (calloutsOff()) return p.movement && S.cueStyle === 'words' ? [BREATH_WORDS[p.movement][0]] : [];
-  // A movement lasts half a breath (~2.5 s): say only what fits. The count and breath
+  // A movement lasts one inhale or exhale (S.moveSecs, 4 s): say only what fits. The count and breath
   // ("Ekam, inhale") when counting is on, otherwise one short name. Guidance stays on screen.
   if (p.movement) {
     // Named transitions are always announced: "Jump back, exhale" / "Dasa, jump back, exhale".
@@ -2998,14 +2998,18 @@ function nextCallout(n) {
 }
 
 /* ---------------- Practice engine ----------------
-   Time is split into half-breaths (inhale / exhale), each breathSecs / 2.
+   Time is split into half-breaths (inhale / exhale), each breathSecs / 2; moving takes longer (moveSecs).
    A held pose of N breaths = 2N half-breaths. A movement = 1 half-breath. */
 const state = { idx: 0, half: 0, elapsed: 0, paused: false, waiting: false, timer: null, last: 0, startedAt: 0, running: false };
 // A pose with `enter` starts with one entry breath (e.g. exhale into Downward Dog), then holds.
 const offOf = p => p.enter ? 1 : 0;
 const halvesFor = p => p.movement ? 1 : p.hold * 2 + offOf(p);
 // Seconds in one half-breath for this step (the warm-up starts slower and eases to the set tempo).
-const halfOf = p => S.breathSecs / 2 * ((p && p.pace) || 1);
+// A move, or the breath that enters a held pose, gets at least moveSecs: time to hear the cue, move and arrive.
+const halfOf = (p, half) => {
+  const secs = S.breathSecs / 2 * (p.pace || 1);
+  return p.movement || isEntryHalf(p, half) ? Math.max(S.moveSecs, secs) : secs;
+};
 const isEntryHalf = (p, half) => !!p.enter && half === 0;
 const phaseOf = (p, half) => p.movement ? p.movement : isEntryHalf(p, half) ? p.enter
   : ((half - offOf(p)) % 2 === 0 ? (p.first || 'inhale') : opp(p.first || 'inhale'));
@@ -3249,7 +3253,7 @@ function tick() {
   const now = performance.now(), dt = (now - state.last) / 1000; state.last = now;
   if (state.paused || state.waiting) return;
   if (pos.on && posGate(POSES[state.idx], dt)) return render();
-  const halfDur = halfOf(POSES[state.idx]);
+  const halfDur = halfOf(POSES[state.idx], state.half);
   if (S.source === 'mic') {
     // The breath drives progress; time only animates the ring while a breath is heard.
     if (mic.active) state.elapsed += dt;
@@ -3286,7 +3290,7 @@ function stopPractice() {
 }
 
 function onHalfStart(p, isEntry) {
-  const ph = phaseOf(p, state.half), halfDur = halfOf(p);
+  const ph = phaseOf(p, state.half), halfDur = halfOf(p, state.half);
   if (p.movement) { breathSound(ph, halfDur, { allowWords: false }); return; }
 
   if (isEntryHalf(p, state.half)) { breathSound(ph, halfDur, { allowWords: false }); return; }
@@ -3305,7 +3309,7 @@ function onHalfStart(p, isEntry) {
 
 function render() {
   const p = POSES[state.idx];
-  const total = halvesFor(p), halfDur = halfOf(p);
+  const total = halvesFor(p), halfDur = halfOf(p, state.half);
   const frac = state.waiting ? 1 : Math.min(1, state.elapsed / halfDur);
   const ph = state.waiting ? (p.movement || 'exhale') : phaseOf(p, state.half);
 
@@ -3322,8 +3326,8 @@ function render() {
     : '';
 
   if (oneBreath) {
-    $('breathsLeft').textContent = p.movement ? '½' : p.hold;
-    $('breathsLbl').textContent = p.movement ? 'one ' + p.movement : `${oneBreath}, then hold`;
+    $('breathsLeft').textContent = p.movement ? '1' : p.hold;
+    $('breathsLbl').textContent = p.movement || `${oneBreath}, then hold`;
   } else {
     const left = state.waiting ? 0 : p.hold - (breathNo - 1);
     $('breathsLeft').textContent = left;
@@ -3728,6 +3732,7 @@ window.addEventListener('hashchange', () => { const f = parseFlowLink(location.h
 const LAB_KEY = 'yogaCues.lab.v1';
 const LAB = Object.assign({ cat: 'standing', lvl: 0, breaths: 0, voice: true, camera: true, off: [] }, (() => { try { return JSON.parse(localStorage.getItem(LAB_KEY)) || {}; } catch (e) { return {}; } })());
 if (!LAB.v2) { LAB.breaths = 0; LAB.v2 = 1; }   // 0 = each pose's own breath count (Settings → Breaths per pose)
+if (![0, 1, 2].includes(LAB.talk)) LAB.talk = LAB.voice === false ? 0 : 1;
 const labN = id => LAB.breaths || (CATALOG[id] && CATALOG[id].hold) || 5;
 const labSave = () => { try { localStorage.setItem(LAB_KEY, JSON.stringify(LAB)); } catch (e) { /* private mode */ } };
 const LAB_CATS = CATS.filter(([k]) => k !== 'flow' && k !== 'rest');
@@ -3756,7 +3761,7 @@ function labItems() {
 function openLab() {
   $('labCats').innerHTML = LAB_CATS.filter(([k]) => k !== 'all').map(([k, l]) => `<button type="button" data-cat="${k}" class="${k === LAB.cat ? 'on' : ''}">${l}</button>`).join('');
   [...$('labLvl').children].forEach(b => b.classList.toggle('on', +b.dataset.val === LAB.lvl));
-  $('labVoice').checked = LAB.voice; $('labCamOn').checked = LAB.camera;
+  labTalkShow(); $('labCamOn').checked = LAB.camera;
   labQ = $('labSearch').value = '';
   renderLab(); labTab(LAB.tab || 'practise'); show('lab');
   const on = $('labCats').querySelector('.on'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* old browsers */ }
@@ -3807,7 +3812,15 @@ $('labAll').addEventListener('click', () => { const ids = new Set(labItems().map
 $('labNone').addEventListener('click', () => { LAB.off = [...new Set([...LAB.off, ...labItems().map(c => c.id)])]; labSave(); renderLab(); });
 $('labBrMinus').addEventListener('click', () => { LAB.breaths = LAB.breaths <= 2 ? 0 : LAB.breaths - 1; labSave(); renderLab(); });
 $('labBrPlus').addEventListener('click', () => { LAB.breaths = LAB.breaths ? Math.min(15, LAB.breaths + 1) : 2; labSave(); renderLab(); });
-$('labVoice').addEventListener('change', () => { LAB.voice = $('labVoice').checked; labSave(); });
+// Voice help: 0 off, 1 short (corrections only), 2 full (a teacher talking you in: corrections, where to look, how close you are).
+function labTalkShow() {
+  [...$('labTalk').children].forEach(b => b.classList.toggle('on', +b.dataset.val === LAB.talk));
+  $('labTalkHint').textContent = ['No corrections are spoken', 'Tells you what to correct', 'Talks you in: what to move, where to look, how close you are. Needs the camera'][LAB.talk];
+}
+$('labTalk').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  LAB.talk = +b.dataset.val; LAB.voice = LAB.talk > 0; labSave(); labTalkShow();
+});
 $('labCamOn').addEventListener('change', () => { LAB.camera = $('labCamOn').checked; labSave(); });
 
 /* ----- Running a Pose Lab session ----- */
@@ -4133,6 +4146,61 @@ function labSayCue(text, gap = 6) {
   lab.lastSpoke = lab.clock; lab.spokenAt[text] = lab.clock;
   labSpeak(text);
 }
+/* Full voice help: one short line at a time, only when nothing else is being said.
+   The camera can't see the eyes, so "look ..." is a reminder from the pose's guidance, not a correction. */
+const labFull = () => LAB.talk === 2 && lab.mode === 'live';
+function lookLine(info) {
+  const m = /gaze\s+([^.,;]+)/i.exec(info.guidance || '');
+  return m ? `Look ${m[1].trim().replace(/^to the nose$/, 'to the tip of the nose')}` : '';
+}
+// The same correction in other words, so it doesn't sound like a machine repeating itself. {s} = left / right.
+const COACH = {
+  knee: [['Bend the {s} knee more', 'Let the {s} knee sink a little deeper'], ['Straighten the {s} leg', 'Press through the {s} heel and lengthen the leg']],
+  elbow: [['Bend the {s} elbow more', 'Soften the {s} elbow'], ['Straighten the {s} arm', 'Reach out through the {s} fingertips']],
+  arm: [['Lower the {s} hand a little', 'Bring the {s} arm down a little'], ['Lift the {s} hand', 'Raise the {s} arm higher']],
+  armTurned: [['Bring the {s} arm closer to the body', 'Draw the {s} arm in a little'], ['Take the {s} arm further from the body', 'Reach the {s} arm further away']],
+  hip: [['Fold deeper at the {s} hip', 'Draw the {s} thigh and the chest closer'], ['Open the {s} hip', 'Lengthen the {s} leg away from you']],
+  spread: [['Bring the legs a little closer together', 'Step the feet in a little'], ['Take the legs wider apart', 'Open the legs a little more']],
+};
+function coachLine(r) {
+  // "Up" and "down" only fit an upright body; lying, folded or upside down, the arm moves to or from the body.
+  const kind = r.kind === 'arm' && lab.refFeat && lab.refFeat.torso > 50 ? 'armTurned' : r.kind, set = COACH[kind];
+  const said = lab.cur.said || (lab.cur.said = {}), k = r.key + (r.d > 0);
+  const text = set ? set[r.d > 0 ? 0 : 1][(said[k] = (said[k] || 0) + 1) % 2 ? 0 : 1].replace('{s}', r.side) : cueFor(r);
+  return Math.abs(r.d) - labTol() < 10 && said[k] ? `Just a touch. ${text}` : text;
+}
+const partOf = r => r.kind === 'torso' ? 'the chest' : r.kind === 'spread' ? 'the legs' : `the ${r.side} ${r.kind === 'hip' ? 'hip' : r.kind}`;
+function coachSay(text) {
+  lab.lastSpoke = lab.clock; labSpeak(text);
+}
+const coachFree = gap => !(synth && synth.speaking) && lab.clock - lab.lastSpoke >= gap;
+// Getting into the pose. worst = the joint that is furthest off right now (steady for 1.5 s), or null.
+function coachAdjust(score, worst) {
+  const c = lab.cur, info = CATALOG[c.id];
+  const level = score >= 0.9 ? 3 : score >= 0.78 ? 2 : score >= 0.6 ? 1 : 0;
+  if (c.level == null) { if (lab.t < 2) return; c.level = Math.min(level, 2); }   // where you start is not progress
+  if (score >= GOT_IT || !coachFree(2.5)) return;   // matched: "Got it" is next
+  if (c.fixing) {   // the joint I just corrected is right now: say so
+    const now = lab.L.cmp && lab.L.cmp.rows.find(r => r.key === c.fixing.key);
+    if (now && now.s >= 0.92) { const p = partOf(c.fixing); c.fixing = null; return coachSay(`Yes, ${p} ${/legs$/.test(p) ? 'look' : 'looks'} good now.`); }
+  }
+  if (level > c.level) { c.level = level; return coachSay(['', 'Good start.', 'Getting closer.', 'Almost there.'][level]); }
+  const look = lookLine(info);
+  if (look && !c.looked && score >= 0.78) { c.looked = true; return coachSay(look); }
+  if (worst && coachFree(4)) { const text = coachLine(worst); c.fixing = worst; coachSay(text); }
+}
+// Holding: one line in the middle of each breath, after the count.
+function coachHold(b, n, per, score) {
+  const c = lab.cur;
+  if (c.heldLine === b || lab.holdT % per < per * 0.4 || !coachFree(1.5)) return;
+  c.heldLine = b;
+  const worst = (lab.L.cmp ? lab.L.cmp.rows : []).filter(r => r.s < 0.9).sort((x, y) => x.s - y.s)[0], look = lookLine(CATALOG[c.id]);
+  if (b === n - 1) return coachSay('Last breath. Stay with it.');
+  if (worst) return coachSay(coachLine(worst));
+  if (n > 3 && b === Math.floor(n / 2)) return coachSay('Halfway there.');
+  if (look && !c.lookedHold) { c.lookedHold = true; return coachSay(look); }
+  coachSay(['Soften the shoulders.', 'Slow, even breaths.', 'Grow a little longer through the spine.', 'Relax the face.'][b % 4]);
+}
 function labTick() {
   if (!$('labRun').classList.contains('active') || lab.paused) return;
   lab.t += 0.1; lab.clock = (lab.clock || 0) + 0.1;
@@ -4147,7 +4215,12 @@ function labTickLive() {
     else $('labSub').textContent = 'Raise one hand when you’re ready ✋';
     const held = L.handSince ? (now - L.handSince) / 1000 : 0;
     labSetRing(Math.min(1, held / 0.8), '✋', held ? 'hold it' : '');
-    if (lab.t > 1.5 && held >= 0.8) { L.handSince = 0; labCamera(); }
+    if (lab.t > 1.5 && held >= 0.8) { L.handSince = 0; labCamera(); return; }
+    if (labFull() && lab.ready) {   // the phone is 2-3 m away: say what the small text says
+      const seen = fresh && L.body && L.frameOk;
+      if (seen && !lab.cur.seen && coachFree(1)) { lab.cur.seen = true; coachSay('I can see you. Raise one hand when you’re ready.'); }
+      else if (!seen && lab.t > 4) labSayCue(!fresh || !L.body ? 'Step into view, two to three meters away' : L.feetOut ? 'Step back so I can see your feet' : 'Move so I can see your whole body', 10);
+    }
     return;
   }
   const score = L.score == null ? 0 : L.score;
@@ -4183,8 +4256,9 @@ function labTickLive() {
       if (cue && lab.clock - lab.cueSince >= 1.5) {
         $('labText').className = 'lab-text fix'; $('labText').textContent = cue;
         if (!(lab.clock - lab.lastSpoke < 6 || lab.clock - (lab.spokenAt[cue] || -99) < 12)) c.cues[cue] = (c.cues[cue] || 0) + 1;
-        labSayCue(cue);
+        if (!labFull()) labSayCue(cue);
       } else if (!cue) { $('labText').className = 'lab-text'; $('labText').textContent = score >= GOT_IT ? 'That’s it. Keep it steady…' : 'Almost. Match the picture.'; }
+      if (labFull()) coachAdjust(score, cue && lab.clock - lab.cueSince >= 1.5 ? worst : null);
       lab.goodFor = score >= GOT_IT ? lab.goodFor + 0.1 : 0;
       if (lab.goodFor >= GOT_IT_SECS) return labHold();
     }
@@ -4194,6 +4268,7 @@ function labTickLive() {
   if (lab.phase === 'hold') {
     const per = S.breathSecs, n = labN(lab.cur.id);
     const inPose = !problem && (!lab.refFeat || score >= HOLD_MIN);
+    if (inPose && lab.awayT > 1.5 && labFull() && coachFree(1)) coachSay('Good, you’re back. Keep breathing.');
     if (inPose) { lab.holdT += 0.1; lab.awayT = 0; c.holdSum += score; c.holdN++; } else lab.awayT += 0.1;
     const b = Math.floor(lab.holdT / per);
     labSetRing(lab.holdT / (per * n), Math.max(0, n - b), 'breaths left');
@@ -4205,7 +4280,8 @@ function labTickLive() {
       labSayCue(msg, 8);
     } else if (inPose) { $('labText').className = 'lab-text'; $('labText').textContent = 'Looks good. Stay here and breathe.'; }
     if (b > lab.breath && b <= n) { lab.breath = b; if (b < n) say(countWord(b), { soft: true }); }
-    if (lab.holdT >= per * n) labWell();
+    if (lab.holdT >= per * n) return labWell();
+    if (inPose && labFull()) coachHold(b, n, per, score);
     return;
   }
   if (lab.phase === 'well' && lab.t >= 2.5) labFinishPose(false);
@@ -4228,6 +4304,7 @@ function labNailTick(pct, scored) {
     else { n.t = 0; n.away = 0; $('labText').className = 'lab-text fix'; $('labText').textContent = 'So close. Find it again'; labSayCue('So close', 4); return false; }
   } else return false;
   const left = Math.max(0, Math.ceil(need - n.t));
+  if (labFull() && left === 2 && !n.near && need >= 5) { n.near = true; if (coachFree(1)) coachSay('Almost there.'); }
   $('labState').textContent = '👑 Hold it'; $('labSub').textContent = `${NAILED_AT}% or better`;
   $('labText').className = 'lab-text'; $('labText').textContent = `Hold it… ${left || ''}`;
   labSetRing(Math.min(1, n.t / need), left, 'seconds');
