@@ -1183,6 +1183,12 @@ const CATALOG = Object.fromEntries([
   ['2690', 'Yoga Dandasana', "Yogi's Staff Pose", 5, 'Sit, one leg folded back beside the hip, the other foot drawn up into the armpit, the arm wraps over it. Other arm reaches forward. Chest tall.'],
   ['2700', 'Simhasana II', 'Lion Pose in Lotus', 5, 'From full lotus, lean forward onto the hands, arms straight, lift the hips onto the knees. Arch the back, tongue out, gaze up.', 'Simhaasana two'],
   ['2710', 'Simhasana II (backbend)', 'Arched Lion in Lotus', 5, 'From full lotus, hands on the floor in front, lower the knees behind you and press the hips forward. Thighs and torso in one long arch, tongue out, gaze up.', 'Simhaasana two, backbend'],
+  // Arm balances from the user's chart (added 2026-12-31).
+  ['2720', 'Parsva Bhuja Dandasana (bent knee)', 'Bent-Knee Grasshopper', 3, 'Ankle over the opposite knee, twist, hands down, foot hooked on the upper arm. Lean forward and lift the lower foot, that knee stays bent.', 'Parsva Bhuja Dandasana, bent knee'],
+  ['2730', 'Eka Pada Galavasana (forearms)', 'Flying Baby Pigeon', 5, 'Ankle over the opposite knee, fold, forearms on the floor. Shin on the backs of the arms, foot hooked around the arm, lean forward, extend the back leg up.', 'Eka Pada Galavasana, on the forearms'],
+  ['2740', 'Eka Pada Bakasana (forearms)', 'Flying Baby Crow', 5, 'Forearms on the floor, one knee on the back of the upper arm. Lean forward, lift the feet, straighten the other leg back and up.', 'Eka Pada Bakasana, on the forearms'],
+  ['2750', 'Parsva Bhuja Dandasana (high)', 'High Flying Grasshopper', 3, 'From grasshopper, foot hooked on the upper arm, lean further forward, lift the hips above the shoulders, stretch the other leg straight back.', 'Parsva Bhuja Dandasana, high'],
+  ['2760', 'Utthan Pristhasana (flying)', 'Flying Lizard', 5, 'From lizard, front thigh on the back of the upper arm, one arm long on the floor in front. Lean forward, lift the front foot, back leg straight and high.', 'Utthan Pristhasana, flying'],
   // Optional warm-up (seated). Until their images exist, a similar pose stands in (STAND_IN below).
   ['0001', 'Sukhasana', 'Easy Pose', 6, 'Sit cross-legged, spine tall, hands on the knees. Soft gaze.'],
   ['0002', 'Urdhva Hasta Sukhasana', 'Seated Arms Up', 5, 'Sweep the arms up overhead, palms facing.'],
@@ -1972,7 +1978,12 @@ const META = {};
 2680 arm,twist 2 s Q
 2690 seated,hip,bind 3 s T
 2700 seated,hips 2 - K
-2710 seated,hips,backbend 3 - K`.split('\n').forEach(l => {
+2710 seated,hips,backbend 3 - K
+2720 arm,twist,balance 3 s Q
+2730 arm,hips,balance 3 s Q
+2740 arm,balance 3 s Q
+2750 arm,twist,balance 3 s Q
+2760 arm,hips,balance 3 s Q`.split('\n').forEach(l => {
   const [id, cats, lvl, sided, pos] = l.trim().split(/\s+/);
   META[id] = { cats: cats.split(','), lvl: +lvl, sided: sided === 's', pos };
 });
@@ -1980,7 +1991,7 @@ Object.keys(CATALOG).forEach(id => { if (!META[id]) META[id] = { cats: ['standin
 /* Four shown levels: Basic, Intermediate, Advanced, Expert (tier 1-4), and image folders images/1-basic … images/4-expert.
    Expert is the hardest part of level 3: lvl stays 3 so classes are built as before; tier is what the app shows and filters by. */
 const EXPERT = new Set(['0440', '0450', '0560', '2210', '2230', '2240', '2250', '2280', '2290', '2310', '2390', '2400', '2440', '2460', '2470',
-  '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690', '2710']);
+  '2510', '2520', '2540', '2560', '2570', '2590', '2600', '2610', '2620', '2660', '2690', '2710', '2740', '2750']);
 Object.keys(META).forEach(id => { META[id].tier = EXPERT.has(id) ? 4 : META[id].lvl; });
 const IMG_DIRS = ['', '1-basic', '2-intermediate', '3-advanced', '4-expert'];
 const imgDir = id => IMG_DIRS[META[id].tier];
